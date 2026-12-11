@@ -1,5 +1,60 @@
 # Changelog
 
+## 2.0.0 — Unity 6 port
+
+The whole game rebuilt on **Unity 6** so it runs on 64-bit-only phones and
+current Android. All 1.1.0 offline fixes are carried over.
+
+### Added
+- Native **64-bit ARM (arm64-v8a)** and **x86_64** code alongside 32-bit ARM:
+  runs on 64-bit-only phones (Pixel 7 and newer, Galaxy S24/S25 and other
+  recent flagships), Chromebooks and the Android Studio emulator.
+
+### Changed
+- Ported from Unity 4.6.1 to **Unity 6 (6000.0.85f2, IL2CPP)**, starting from
+  an [AssetRipper](https://github.com/AssetRipper/AssetRipper) export of the
+  fixed 1.1 game data.
+- All **68 shaders** rewritten for Unity 6 from the original GLSL recovered from
+  the game, keeping their names and properties so every material still works.
+- Game scripts migrated to Unity 6 APIs (component shortcuts, `PhysicMaterial`,
+  `UnityEngine.AI` navigation, scene-loaded callbacks, removed platforms, and
+  similar changes).
+- Dead third-party SDK bridges made no-ops: Facebook, Chartboost, MAT,
+  Localytics, Tapstream, prime31 Etcetera and GoogleIAB, and the Google Play
+  OBB downloader.
+- Cutscenes now play through an in-engine `VideoPlayer`; the old full-screen
+  movie API froze the game on Unity 6.
+- `minSdkVersion` 14 → **23** (Android 6.0), `targetSdkVersion` 23 → **35**.
+- Signed with a **new key**: uninstall 1.x before installing 2.0. Saves from
+  1.x don't carry over.
+
+### Fixed
+- Case-insensitive `Resources` loading restored (Unity 4 behaviour the game's
+  code relies on; Unity 6 is case-sensitive).
+- **Navigation recovered from the original game**: Unity 6 can't read Unity
+  4.6 navmeshes, and a fresh bake found no walkable ground (the shipped scenes
+  have no static flags). The original navmesh tiles of all 33 levels were
+  decoded and rebuilt as Unity 6 navmeshes with the same walkable areas and
+  connections, so the player and enemies move exactly where they did before.
+- **Character animation recovered**: the export left all 41 animator
+  controllers empty, so nothing animated and attacks never landed. They were
+  rebuilt from the compiled controllers in the original game (states,
+  transitions, blend trees, parameters and layers).
+- Player character no longer renders black (the clothing texture atlas is now
+  kept after its render camera is destroyed).
+- Sword-trail effect no longer produces invalid geometry, and pooled sounds no
+  longer spam warnings.
+- Act V glow effects (Unity 4 legacy particles, removed from Unity) rebuilt as
+  `ParticleSystem`s from their original settings.
+- Duplicate object IDs left by the export repaired in **37 prefabs**, including
+  the village, map, inventory and shop screens.
+
+### Known limitations
+- Needs Android 6.0+ and a GPU with OpenGL ES 3.0 or Vulkan. Older devices
+  should keep using 1.x.
+- Real-money purchases, friends, accounts, promo codes and restore purchases
+  still require the original servers.
+
 ## 1.1.0
 
 ### Added

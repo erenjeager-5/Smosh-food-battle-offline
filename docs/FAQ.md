@@ -30,14 +30,16 @@ compiled code.
 
 ### Will it work on my new phone?
 
-Only if your phone can run 32-bit apps. Pixel 7 and newer, and phones with the
-newest flagship chips (e.g. Galaxy S24/S25), cannot. Try installing — Android
-will say "App not installed" if it can't.
+With **2.0**, almost certainly: it runs on any phone or tablet with Android 6.0
+or newer, including 64-bit-only phones like the Pixel 7 and newer and the
+Galaxy S24/S25. The older **1.x** build only works on phones that can still run
+32-bit apps.
 
 ### Can it be made to work on 64-bit-only phones?
 
-Not by patching. The game engine itself is 32-bit only; supporting those phones
-would mean rebuilding the entire game in a modern version of Unity.
+It already has been. Version 2.0 is the whole game rebuilt in Unity 6 with
+64-bit code, so it doesn't need 32-bit support. See
+[COMPATIBILITY.md](COMPATIBILITY.md).
 
 ### What about consoles (PS Vita, 3DS)?
 

@@ -7,7 +7,9 @@
 
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 ![Game version](https://img.shields.io/badge/game-v1.31-orange)
-![Engine](https://img.shields.io/badge/engine-Unity_4.6-222222)
+![Release](https://img.shields.io/badge/release-2.0.0-blueviolet)
+![Engine](https://img.shields.io/badge/engine-Unity_6-222222)
+![64-bit](https://img.shields.io/badge/64--bit-supported-brightgreen)
 ![Status](https://img.shields.io/badge/status-playable-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT%20(tools%20%26%20docs)-blue)
 
@@ -43,6 +45,12 @@ The fixes are written directly into the game's code (no runtime injection, no
 root, no PC needed to play), and every fix uses the game's **own** built-in
 offline behaviour wherever one exists. Join the discord for updates: https://discord.gg/BmYZ72aUM3
 
+**Version 2.0** goes further: the whole game is rebuilt on **Unity 6** with
+native **64-bit** code, so it also runs on phones that can't run 32-bit apps
+(Pixel 7 and newer, Galaxy S24/S25 and other recent flagships), on current
+Android versions and on the Android Studio emulator. The 1.x build stays
+available for older Android 4.x–5.x devices.
+
 
 ## 📸 Screenshots
 
@@ -70,15 +78,26 @@ offline behaviour wherever one exists. Join the discord for updates: https://dis
 
 ## 📱 Compatibility
 
+**2.0 (Unity 6)** — recommended for Android 6.0 and newer:
+
+| Device | Status |
+|---|---|
+| 64-bit-only devices (tested on an Android 15 64-bit-only emulator) | ✅ Tested — full play-through of the first level, shops, crafting and saving |
+| Android Studio emulator (x86_64) | ✅ Tested — runs natively |
+| 64-bit-only phones (Pixel 7 and newer, Galaxy S24/S25 and other recent flagships) | ✅ Should work (native 64-bit ARM code) |
+| Android 6 – 16 phones & tablets | ✅ Should work |
+| Chromebooks, BlueStacks 5, LDPlayer 9, MEmu, Nox | ✅ Should work (native x86_64 code included) |
+| Android 4.x – 5.x, or GPUs without OpenGL ES 3.0 / Vulkan | ❌ Not supported by Unity 6 — use **1.x** |
+| iPhone / iPad | ❌ Android only — see [why](docs/FAQ.md#can-it-run-on-iphone-or-ipad) |
+
+**1.x (Unity 4.6)** — for older devices:
+
 | Device | Status |
 |---|---|
 | Android phones & tablets (~2015–2022) | ✅ Tested — works |
 | Android 5 – 15 | ✅ Should work (newer Android shows an "older app" warning — install anyway) |
 | **BlueStacks 5** (PC) | ✅ Tested — works |
-| LDPlayer 9 / MEmu / Nox (PC) | 🟡 Should work (same ARM translation as BlueStacks), not yet tested |
-| Android Studio emulator | ❌ Does not work (its ARM translator can't run the game's engine) |
-| 64-bit-only phones (Pixel 7 and newer, Galaxy S24/S25 and other recent flagships) | ❌ Cannot run 32-bit apps |
-| iPhone / iPad | ❌ Android only — see [why](docs/FAQ.md#can-it-run-on-iphone-or-ipad) |
+| 64-bit-only phones, Android Studio emulator | ❌ Cannot run 32-bit apps — use **2.0** |
 
 **Easy test:** try installing it. If your device can't run it, Android says
 **"App not installed"** and nothing is harmed.
@@ -93,10 +112,15 @@ Full details: **[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)**
 | PC (BlueStacks, LDPlayer, MEmu, Nox) | **[docs/INSTALL-EMULATORS.md](docs/INSTALL-EMULATORS.md)** |
 | Something went wrong | **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)** |
 
+> [!WARNING]
+> **Upgrading from 1.x to 2.0:** 2.0 is signed with a **new key**, so Android
+> won't install it over 1.x. **Uninstall 1.x first.** Saves from 1.x **don't
+> carry over** — 2.0 starts a new game.
+
 **Quick version (Android):**
 1. Get the patched APK onto your device.
 2. Tap it → allow **Install unknown apps** if asked → **Install** (tap **Install anyway** on any warning).
-3. Open **Food Battle**. The very first launch can show a black screen for up to a minute — wait.
+3. Open **Food Battle**. The very first launch can take a while (1.x can sit on a black screen for up to a minute) — wait. Tap to skip the intro video.
 4. Tap the **raccoon by the pond** (or the **Fat Guy** button) to open the level map.
 
 > The patched APK is **not** distributed through this repository. To build it
@@ -118,8 +142,8 @@ Everything else works offline.
 ## 🔧 How it works
 
 The game is a Unity 4.6 / Mono build. Its main code (`Assembly-CSharp.dll`) is
-shipped encrypted and decrypted at launch by a small native library. This
-project:
+shipped encrypted and decrypted at launch by a small native library. For 1.x,
+this project:
 
 1. Ships the game code **already decrypted**, so the decryptor is no longer needed.
 2. Writes **36 targeted patches** directly into the game's .NET IL code
@@ -131,6 +155,16 @@ project:
 4. Merges the 58 MB expansion file into the APK and turns Unity's OBB mode off.
 5. Raises `targetSdkVersion` to 23 so Android 14+ will install it, and removes
    the x86 engine libraries so PC emulators use their ARM translator.
+
+**Version 2.0** keeps all of those fixes but replaces the 2014 engine. The
+fixed v1.1 game data is exported to a Unity project with
+[AssetRipper](https://github.com/AssetRipper/AssetRipper), then scripted steps
+port it to Unity 6: every shader rewritten from the original GLSL, scripts
+moved to Unity 6 APIs, dead third-party SDKs turned into no-ops, cutscenes moved
+to an in-engine video player, the original navigation meshes and character
+animators recovered from the game data and rebuilt, and legacy particle
+effects rebuilt. Unity 6 then builds it with IL2CPP for 32-bit ARM, 64-bit ARM
+and x86_64. Details: [TECHNICAL.md](docs/TECHNICAL.md#the-unity-6-port-20).
 
 The interesting part is **finding** the bugs — the full write-up of every
 problem and fix is in **[docs/TECHNICAL.md](docs/TECHNICAL.md)**.
@@ -154,8 +188,10 @@ problem and fix is in **[docs/TECHNICAL.md](docs/TECHNICAL.md)**.
   Interactive** — for making the game in the first place.
 - Built with [Frida](https://frida.re), [apktool](https://apktool.org),
   [ILSpy](https://github.com/icsharpcode/ILSpy),
-  [dnfile](https://github.com/malwarefrank/dnfile) and
-  [Mono.Cecil](https://github.com/jbevain/cecil).
+  [dnfile](https://github.com/malwarefrank/dnfile),
+  [Mono.Cecil](https://github.com/jbevain/cecil),
+  [AssetRipper](https://github.com/AssetRipper/AssetRipper) and
+  [Unity 6](https://unity.com).
 
 ## ⚖️ Disclaimer
 

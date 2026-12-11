@@ -2,8 +2,12 @@
 
 ## Before you start
 
-- An Android phone or tablet that can run **32-bit apps** — most devices from
-  roughly 2015–2022. See [COMPATIBILITY.md](COMPATIBILITY.md).
+- **2.0:** any Android phone or tablet on **Android 6.0 or newer**, 32-bit or
+  64-bit (including Pixel 7 and newer).
+- **1.x:** a device that can run **32-bit apps**, for Android 4.x–5.x devices.
+  See [COMPATIBILITY.md](COMPATIBILITY.md).
+- If a **1.x** build is already installed, **uninstall it first**: 2.0 is signed
+  with a different key, so Android will refuse to install over it.
 - About **150 MB** of free space.
 - The patched `FoodBattle_Offline.apk` (build it from your own copy of the game
   with [BUILDING.md](BUILDING.md)).

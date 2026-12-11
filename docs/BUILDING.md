@@ -131,6 +131,53 @@ Patch offsets are specific to v1.31. Other versions will be rejected unless
 `--force` is used (and would need new offsets — see
 [`tools/find_method.py`](../tools/find_method.py)).
 
+## Building 2.0 (Unity 6 port)
+
+2.0 is built in a second stage, **starting from the 1.x APK you built above**.
+Like 1.x, nothing from the game is in this repository; the steps below
+describe the process.
+
+### Extra requirements
+
+| Tool | Notes |
+|---|---|
+| [AssetRipper 2.x](https://github.com/AssetRipper/AssetRipper) | Exports the game's data as a Unity project |
+| [Unity 6 (6000.0.85f2)](https://unity.com/releases/editor/archive) with **Android Build Support** (OpenJDK, Android SDK & NDK) | Builds the APK; needs a (free) Unity Personal license |
+| .NET 8 SDK | Compile checks and the script-stubbing tool |
+| Python 3 with [UnityPy](https://github.com/K0lb3/UnityPy) | Reads the original navmesh and animator data |
+
+### Steps
+
+1. **Extract** your `FoodBattle_Offline.apk` (it's a zip) and point
+   AssetRipper at the extracted folder. It reads the already-decrypted, fixed
+   assemblies and the merged expansion data. Export a Unity project with
+   script export set to **Decompilation**. Run a second export with shader export
+   set to **YAML** to recover the original GLSL source of every shader.
+2. **Apply the port fixes** to the exported project:
+   - replace every shader with a Unity 6 rewrite of its original GLSL, keeping
+     the same name, properties and asset GUID
+   - migrate the scripts to Unity 6 APIs and make the dead third-party SDK
+     bridges no-ops, until the project compiles with zero errors
+   - route `Resources` loads through a case-insensitive lookup
+   - replace `Handheld.PlayFullScreenMovie` with an in-engine `VideoPlayer`
+     and put the two cutscene videos in `StreamingAssets`
+   - give duplicate object IDs left by the export unique values, re-pointing
+     every reference to them
+   - decode the original navmesh tiles of every level (from the YAML export)
+     and the compiled animator controllers (from the original game data, with
+     UnityPy) into descriptions the Unity project can rebuild them from
+   - copy the player's clothing atlas into a regular texture after it renders
+3. **Open the project in Unity 6 for Android** and, in batch mode:
+   - rebuild each level's navigation mesh from the original navmesh polygons
+   - rebuild the 41 animator controllers from the original controller data
+   - rebuild the Act V legacy particle effects as `ParticleSystem`s
+   - build with IL2CPP for **armeabi-v7a, arm64-v8a and x86_64**, minSdk 23,
+     targetSdk 35, signed with a new key
+
+For quick testing, build x86_64 only and run it on an Android Studio emulator
+with an x86_64 system image; the full three-architecture build takes much
+longer.
+
 ## Developing new patches
 
 1. Decompile the decrypted `Assembly-CSharp.dll` with

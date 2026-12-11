@@ -21,6 +21,7 @@ playable state after its servers shut down.
   - [11. Pet text placeholders in other languages](#11-pet-text-placeholders-in-other-languages)
   - [12. Crystals for coins](#12-crystals-for-coins)
 - [The companion library](#the-companion-library)
+- [The Unity 6 port (2.0)](#the-unity-6-port-20)
 - [Retired workarounds](#retired-workarounds)
 - [Lessons learned](#lessons-learned)
 - [Patch reference](#patch-reference)
@@ -265,6 +266,44 @@ byte-patched `Assembly-CSharp.dll`:
   and they are unreachable, so behaviour is unchanged
 
 The C# compile is deterministic, so a build from the same inputs is byte-identical.
+
+---
+
+## The Unity 6 port (2.0)
+
+1.x can't run on 64-bit-only phones: Unity 4.6 only produced 32-bit ARM code,
+and a newer engine can't load data built for Unity 4.6. So 2.0 rebuilds the
+game as a Unity 6 project instead of patching the old binary.
+
+**Starting point.** The fixed 1.1 APK already has decrypted assemblies and the
+expansion data merged in. [AssetRipper](https://github.com/AssetRipper/AssetRipper)
+exports it as a Unity project: 39 scenes, 531 prefabs, 779 materials, textures,
+audio, animations and the decompiled C# of every assembly, including the 1.x
+fixes and the companion library.
+
+**What had to change, and why:**
+
+| Area | Problem in Unity 6 | Fix |
+|---|---|---|
+| Shaders | Compiled Unity 4 shaders can't be exported as source; AssetRipper emits placeholders | All 68 rewritten as Unity 6 `CGPROGRAM` shaders from the original GLSL (recovered via AssetRipper's YAML shader export), same names and properties. Unity 4's doubled light intensity is kept |
+| Scripts | Removed APIs (`.renderer`/`.collider` shortcuts, `GUIText`, web-player platforms, `OnLevelWasLoaded`, `PhysicMaterial`, …) | Migrated to Unity 6 APIs until the project compiles with zero errors against the Android player assemblies |
+| Third-party SDKs | Facebook, Chartboost, MAT, Localytics, Tapstream, prime31 and the OBB downloader call Java code that isn't shipped | Their bridge classes keep their signatures but do nothing |
+| `Resources` paths | Unity 4 matched them case-insensitively; the export's folder names are lowercase while the code uses mixed case | Loads go through a lookup index of every `Resources` path written at build time |
+| Cutscenes | `Handheld.PlayFullScreenMovie` never returned control to the engine (the game froze on the loading screen) | Played with an in-engine `VideoPlayer` overlay; the village load waits for the intro, as before |
+| Navigation | Unity 4.6 navmesh data is unreadable, and re-baking finds nothing because the shipped scenes have no static flags | The original Detour navmesh tiles of all 33 levels are decoded (Unity 4.6's fork: an extra header field and 36-byte polygons with 32-bit flags) and each walkable triangle is baked as a thin solid slab into Unity 6 navmesh data. A check confirms every level keeps the original's connected areas, so gates and locked sections still work as designed |
+| Animation | The export left all 41 animator controllers as empty shells (states detached, transitions lost): nothing animated and attack animation events never fired | Rebuilt from the compiled controllers in the original data (read with UnityPy): parameters, layers including synced layers, states, transitions with normalized durations and exit times, any-state transitions and blend trees, written over the exported files so every prefab reference still works |
+| Player clothing atlas | The atlas camera renders into a RenderTexture that Unity 6 discards when the camera is destroyed, so the character turned black | The atlas is copied into a regular texture right after rendering |
+| Act V glows | Legacy particle components were removed from Unity | Rebuilt as `ParticleSystem`s from the emitter, animator and renderer settings saved in the original scenes (120 effects) |
+| Prefab loading | The export gave some objects in the same file identical IDs, so Unity refused to load 37 prefabs (village, map, inventory, shop screens, Challenge Mode scenery) | Duplicates renumbered, with each reference re-pointed using Unity's two-way links (component ↔ GameObject, parent ↔ child), field types and skinned-mesh bone roots |
+
+**Build.** IL2CPP for armeabi-v7a, arm64-v8a and x86_64; minSdk 23,
+targetSdk 35; OpenGL ES 3 and Vulkan.
+
+**Testing.** On an Android 15 64-bit-only (x86_64) emulator: intro video,
+village, world map, the whole of Act I level 1 (dialogue, Donut Hole fights,
+both mini-bosses, chests, floor switches and gates including the hidden one,
+rescuing Ian's Mom, the ending), level 2 unlocking, the cooking shop and
+crafting, and the save surviving a restart.
 
 ---
 

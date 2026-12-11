@@ -4,7 +4,8 @@
 
 | Problem | Cause | Fix |
 |---|---|---|
-| **"App not installed"** | Device can't run 32-bit apps, or an emulator instance without ARM translation | See [COMPATIBILITY.md](COMPATIBILITY.md). On emulators, create a new **Android 9** instance |
+| **"App not installed"** (2.0) | Android older than 6.0, or a 1.x build is still installed | Uninstall the 1.x build first. On Android 4.x–5.x use the 1.x build |
+| **"App not installed"** (1.x) | Device can't run 32-bit apps, or an emulator instance without ARM translation | Use 2.0 instead. See [COMPATIBILITY.md](COMPATIBILITY.md) |
 | **"App not installed" over an existing install** | An install of the original game (different signature) is already there | Uninstall the original first (this deletes its save) |
 | **"Blocked by Play Protect"** | The APK isn't from the Play Store | Tap **More details → Install anyway** |
 | **"Built for an older version of Android"** | Android 14+ warning for older apps | Tap **Install anyway** |
