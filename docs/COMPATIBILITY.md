@@ -37,6 +37,7 @@ the [Discord](https://discord.gg/BmYZ72aUM3) or in an issue so it can be marked 
 | Google Pixel 1 – 6a | ✅ Should work | ✅ | |
 | **Samsung Galaxy S24, S25** series, Z Fold6 / Flip6 and newer | ✅ Should work | ❌ | 64-bit-only on many models: **2.x only** |
 | Samsung Galaxy S7 – S23, Note 8 – 20, A / M / F series (2016+) | ✅ Should work | ✅ | |
+| **Samsung Galaxy Tab A9+** (SM-X210, Android 16) | ✅ **Tested** (2.1.1) | ✅ Should work | Game, village, story levels and the Space & Time mod (Portal finds it) |
 | Samsung Galaxy Tab A / S series (2016+) | ✅ Should work | ✅ **Tested** (Tab A SM-T550, Android 7.1) | |
 | Phones with **Snapdragon 8 Gen 3 / 8 Elite**, **Dimensity 9300 / 9400** or newer | ✅ Should work | ❌ | These chips can't run 32-bit apps: **2.x only** |
 | OnePlus, Xiaomi / Redmi / POCO, Motorola, Nothing, OPPO, realme, vivo, Sony, Nokia, ASUS (Android 6+) | ✅ Should work | ✅ | |

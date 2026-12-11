@@ -91,6 +91,7 @@ with its own puzzles and boss fights, ending in the hardest level in the game.
 | Device | Status |
 |---|---|
 | Android Studio emulator, Android 15, 64-bit-only (x86_64) | ✅ Tested — first story levels, shops, crafting, saving and the Space & Time mod |
+| **Samsung Galaxy Tab A9+** (Android 16) | ✅ Tested — 2.1.1 with the Space & Time mod |
 | **Pixel 7 / 8 / 9 / 10**, **Galaxy S24 / S25**, Snapdragon 8 Gen 3+ / Dimensity 9300+ phones (64-bit-only) | ✅ Should work — **2.x only** |
 | Pixel 1 – 6, Galaxy S7 – S23 / A / M / Tab series, OnePlus, Xiaomi, Motorola, Nothing, OPPO, realme, vivo… (Android 6 – 16) | ✅ Should work |
 | Amazon Fire tablets on Fire OS 6+ | ✅ Should work |
