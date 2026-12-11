@@ -200,6 +200,7 @@ public static class FBModLoader
             savedGravity = Physics.gravity;
             Physics.gravity = new Vector3(0f, -9.81f * activeLevel.gravityScale, 0f);
             if (activeLevel.gravityScale < 0.99f) FBModMenu.Run(LowGravity(activeLevel, activeLevel.gravityScale));
+            FBModMenu.Run(TrackLateEnemies(activeLevel));
             return;
         }
         if (activeLevel != null && sceneName != "gameplay" && sceneName != "IntermissionScene")
@@ -288,6 +289,32 @@ public static class FBModLoader
                 model.localPosition = p;
             }
             yield return null;
+        }
+    }
+
+    // Mod levels can hold enemy waves that start hidden. The game only registers enemies for combat
+    // when the level starts, so register any that appear later (waves, boss summons) as they show up.
+    static System.Collections.IEnumerator TrackLateEnemies(Level level)
+    {
+        LevelManager lm = null;
+        while (activeLevel == level && (lm == null || lm.enemySpatialPartition == null || lm.enemySpatialPartition.m_allObjects == null))
+        {
+            lm = Singleton<LevelManager>.Exists ? Singleton<LevelManager>.Instance : null;
+            yield return null;
+        }
+        var known = new HashSet<int>();
+        while (activeLevel == level && lm != null && lm.enemySpatialPartition != null)
+        {
+            var part = lm.enemySpatialPartition;
+            known.Clear();
+            foreach (var po in part.m_allObjects)
+                if (po != null && po.m_object != null) known.Add(po.m_object.GetInstanceID());
+            foreach (var ec in UnityEngine.Object.FindObjectsByType<EnemyController>(FindObjectsSortMode.None))
+            {
+                if (known.Contains(ec.GetInstanceID())) continue;
+                part.AddObject(new SpatialPartition.PartitionObject(ec, ec.transform, 2f, typeof(EnemyController)));
+            }
+            yield return new WaitForSeconds(0.5f);
         }
     }
 

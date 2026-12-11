@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.1.1 — Space & Time 2.0
+
+Installs over 2.0 / 2.1.0 and keeps your save. Get the matching
+`FoodBattle_Mod_SpaceTime.apk` (mod version 2.0) too.
+
+### Changed
+- **Every Space & Time level is brand new.** The first version re-themed existing
+  maps. Now all 11 levels are new floating-island layouts, each built around its own
+  puzzle: beamed-in moon bridges, timed airlock races, lure plates only an enemy can
+  press, crystal strikes, a satellite gauntlet, a boulder maze, four tomb seals, a
+  castle siege, a Wild West showdown and a laser grid. See [docs/MODS.md](docs/MODS.md).
+- **Bosses fight differently.** The Rock Donut is slow and armoured with a jump smash.
+  The Pharaoh summons minions. Sir Sprinkles charges and blocks half your damage. The
+  Cowboy shoots from range. Cyber Donut 3000 does all of the above.
+- **New finale: Donuts of All Time.** The hardest level in the game: five era
+  islands, each with its own puzzle and two elite waves, then a locked rift arena
+  with seven bosses across three waves, at max enemy level with +80% health and
+  +50% damage.
+- Difficulty now climbs steadily through both worlds.
+- Every enemy in the mod now has its own name (a few still showed base-game names).
+
+### Fixed
+- Enemies that appear later in a level (waves, ambushes) can now be auto-targeted
+  and hit normally.
+
+### Docs
+- Updated compatible-devices list: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+
 ## 2.1.0 — Mods
 
 Installs over 2.0 and keeps your save.

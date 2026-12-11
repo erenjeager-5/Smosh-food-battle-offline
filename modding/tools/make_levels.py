@@ -282,7 +282,7 @@ def main(only):
             "baseLevel": l["baseLevel"], "gravityScale": l.get("gravityScale", 1.0), "isFinale": l.get("isFinale", False),
         } for i, l in enumerate(lv)]))
     manifest = {
-        "id": MOD_ID, "name": "Space & Time", "version": "1.0",
+        "id": MOD_ID, "name": "Space & Time", "version": "2.0",
         "description": "Galactic Grub and the Donut Time Warp: new worlds for Food Battle.",
         "loaderVersion": 1, "worlds": worlds,
         "strings": [{"id": k, "text": v} for k, v in sorted(strings.items())],

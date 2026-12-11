@@ -27,6 +27,7 @@ public static class FBModBuilder
         {
             AssetDatabase.Refresh();
             PrepareTextures();
+            if (Environment.GetEnvironmentVariable("FB_SKIP_GEN") != "1") FBLevelGen.Generate();
             var builds = new List<AssetBundleBuild>();
             foreach (string line in File.ReadAllLines(Root + "/levels.txt"))
             {
@@ -35,7 +36,7 @@ public static class FBModBuilder
                 string id = parts[0], path = Root + "/" + parts[1];
                 if (!File.Exists(path)) continue;
                 RecolorVertexColorMeshes(path, parts.Length > 2 ? parts[2] : null);
-                if (id.StartsWith("galactic")) AddSpaceBackdrop(path);
+                AddSpaceBackdrop(path, id.StartsWith("galactic") ? null : (parts.Length > 2 ? parts[2] : "rift"));
                 builds.Add(new AssetBundleBuild { assetBundleName = id + ".bundle", assetNames = new[] { path } });
             }
             builds.Add(SharedBundle(builds));
@@ -177,7 +178,38 @@ public static class FBModBuilder
         return mat;
     }
 
-    static void AddSpaceBackdrop(string scenePath)
+    static readonly Dictionary<string, Color> RiftTint = new Dictionary<string, Color>
+    {
+        {"stone", new Color(1.0f, 0.72f, 0.45f)}, {"egypt", new Color(1.0f, 0.82f, 0.35f)},
+        {"medieval", new Color(0.55f, 0.95f, 0.6f)}, {"west", new Color(1.0f, 0.55f, 0.35f)},
+        {"future", new Color(0.35f, 0.95f, 1.0f)}, {"rift", new Color(0.9f, 0.45f, 1.0f)},
+    };
+
+    // A starfield tinted with the game's own terrain shader (texture x colour), so no Unity built-in shader is needed.
+    static Material TintedStars(string theme)
+    {
+        string path = Shared + "/ST_Rift_" + theme + ".mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null) { mat = new Material(Shader.Find("RHI/Terrain")); AssetDatabase.CreateAsset(mat, path); }
+        string mask = Shared + "/ST_RiftMask.png";
+        if (!File.Exists(mask))
+        {
+            var t = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+            var px = new Color[16]; for (int i = 0; i < 16; i++) px[i] = new Color(1f, 0f, 0f, 0f);
+            t.SetPixels(px); t.Apply();
+            File.WriteAllBytes(mask, t.EncodeToPNG());
+            AssetDatabase.ImportAsset(mask);
+        }
+        mat.SetTexture("_Tex1", AssetDatabase.LoadAssetAtPath<Texture2D>(Shared + "/ST_Stars.png"));
+        mat.SetTexture("_Mask", AssetDatabase.LoadAssetAtPath<Texture2D>(mask));
+        mat.SetFloat("_Tex1_Tile", 6f);
+        mat.SetFloat("_Brightness", 1.6f);
+        mat.SetColor("_Color", RiftTint.TryGetValue(theme, out var c) ? c : RiftTint["rift"]);
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
+    static void AddSpaceBackdrop(string scenePath, string riftTheme = null)
     {
         var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
         var old = GameObject.Find("FBMod_Space");
@@ -195,7 +227,7 @@ public static class FBModBuilder
         }
         if (!any) throw new Exception("no ground found in " + scenePath);
 
-        var stars = SharedMaterial("ST_Stars", "Unlit/Texture", "ST_Stars", new Vector2(6f, 6f));
+        var stars = riftTheme == null ? SharedMaterial("ST_Stars", "Unlit/Texture", "ST_Stars", new Vector2(6f, 6f)) : TintedStars(riftTheme);
         var gas = SharedMaterial("ST_Planet_Gas", "Mobile/Diffuse", "ST_Planet_Gas", Vector2.one);
         var red = SharedMaterial("ST_Planet_Red", "Mobile/Diffuse", "ST_Planet_Red", Vector2.one);
         var donut = SharedMaterial("ST_Planet_Donut", "Mobile/Diffuse", "ST_Planet_Donut", Vector2.one);
@@ -210,22 +242,28 @@ public static class FBModBuilder
         Make(PrimitiveType.Plane, root, "Stars", stars, new Vector3(c.x, floor - 70f, c.z), Vector3.zero,
              Vector3.one * (big * 10f / 10f), layer);
         // Planets hanging in space around the level.
-        Make(PrimitiveType.Sphere, root, "GasGiant", gas, new Vector3(c.x + e.x + 45f, floor - 30f, c.z + e.z * 0.4f),
-             new Vector3(15f, 0f, 20f), Vector3.one * 55f, layer);
-        Make(PrimitiveType.Quad, root, "GasGiantRing", ring, new Vector3(c.x + e.x + 45f, floor - 30f, c.z + e.z * 0.4f),
-             new Vector3(75f, 0f, 20f), Vector3.one * 110f, layer);
-        Make(PrimitiveType.Sphere, root, "RedPlanet", red, new Vector3(c.x - e.x - 30f, floor - 25f, c.z - e.z * 0.3f),
-             new Vector3(0f, 40f, 0f), Vector3.one * 32f, layer);
+        if (riftTheme == null)
+        {
+            Make(PrimitiveType.Sphere, root, "GasGiant", gas, new Vector3(c.x + e.x + 45f, floor - 30f, c.z + e.z * 0.4f),
+                 new Vector3(15f, 0f, 20f), Vector3.one * 55f, layer);
+            Make(PrimitiveType.Quad, root, "GasGiantRing", ring, new Vector3(c.x + e.x + 45f, floor - 30f, c.z + e.z * 0.4f),
+                 new Vector3(75f, 0f, 20f), Vector3.one * 110f, layer);
+            Make(PrimitiveType.Sphere, root, "RedPlanet", red, new Vector3(c.x - e.x - 30f, floor - 25f, c.z - e.z * 0.3f),
+                 new Vector3(0f, 40f, 0f), Vector3.one * 32f, layer);
+        }
         Make(PrimitiveType.Sphere, root, "DonutPlanet", donut, new Vector3(c.x - e.x * 0.2f, floor - 35f, c.z - e.z - 35f),
              new Vector3(10f, 120f, 0f), Vector3.one * 40f, layer);
         Make(PrimitiveType.Sphere, root, "LittleMoon", red, new Vector3(c.x + e.x * 0.6f, floor - 20f, c.z + e.z + 30f),
              Vector3.zero, Vector3.one * 14f, layer);
 
         // Cooler, purple-tinted light for space.
-        foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
-            l.color = Color.Lerp(l.color, new Color(0.80f, 0.78f, 1.0f), 0.45f);
-        RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, new Color(0.38f, 0.30f, 0.62f), 0.6f);
-        RenderSettings.ambientLight = RenderSettings.ambientSkyColor;
+        if (riftTheme == null)
+        {
+            foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+                l.color = Color.Lerp(l.color, new Color(0.80f, 0.78f, 1.0f), 0.45f);
+            RenderSettings.ambientSkyColor = Color.Lerp(RenderSettings.ambientSkyColor, new Color(0.38f, 0.30f, 0.62f), 0.6f);
+            RenderSettings.ambientLight = RenderSettings.ambientSkyColor;
+        }
         RenderSettings.fog = false;
 
         EditorSceneManager.MarkSceneDirty(scene);

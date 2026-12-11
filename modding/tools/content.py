@@ -305,3 +305,50 @@ LEVELS = [
         },
     },
 ]
+
+
+# ---- 2.1.1: names for enemies the first version left un-renamed, and the difficulty curve ----
+STRINGS.update({
+    "st_starVanilla": "Stardust Vanilla", "st_sandVanilla": "Sandstorm Vanilla", "st_royalVanilla": "Royal Vanilla",
+    "st_chocoCrusader": "Choco Crusader", "st_cactusMint": "Cactus Mint", "st_outlawChoco": "Outlaw Choco",
+    "st_plasmaDonut": "Plasma Donut", "st_mechaMint": "Mecha Mint", "st_holoVanilla": "Holo Vanilla",
+    "st_outlawBar": "Outlaw Bar", "st_riftMint": "Rift Mint",
+})
+_EXTRA = {
+    "galactic3": {"loc_vanilla_name": ("st_starVanilla", "comet")},
+    "galactic4": {"loc_vanilla_name": ("st_starVanilla", "comet")},
+    "era2": {"loc_vanilla_name": ("st_sandVanilla", "pyramid")},
+    "era3": {"loc_vanilla_name": ("st_royalVanilla", "royal"), "loc_choco_name": ("st_chocoCrusader", "knight")},
+    "era4": {"loc_mint_name": ("st_cactusMint", "cowboy"), "loc_choco_name": ("st_outlawChoco", "cowboy")},
+    "era5": {"loc_orange_name": ("st_plasmaDonut", "cyber"), "loc_mint_name": ("st_mechaMint", "cyber"),
+             "loc_vanilla_name": ("st_holoVanilla", "cyber")},
+    "finale": {"mapleBar_enemyID": ("st_outlawBar", "cowboy"), "loc_mint_name": ("st_riftMint", "rift")},
+}
+# Enemy strength scales with the level number the game thinks it is on (1..30); the finale is maxed out.
+_DIFFICULTY = {
+    "galactic1": "Act02_level01", "galactic2": "Act02_level03", "galactic3": "Act02_level05",
+    "galactic4": "Act03_level02", "galactic5": "Act03_level04", "era1": "Act04_level01", "era2": "Act04_level03",
+    "era3": "Act04_level05", "era4": "Act05_level02", "era5": "Act05_level04", "finale": "Act06_level05",
+}
+for _l in LEVELS:
+    _l["enemies"] = dict(_l.get("enemies", {}), **_EXTRA.get(_l["id"], {}))
+    _l["baseLevel"] = _DIFFICULTY[_l["id"]]
+
+# ---- 2.1.1: a hint for each level's puzzle, spoken in the opening conversation ----
+_HINTS = {
+    "galactic1": "These craters aren't joined up. Step on the moon switches to beam the bridges in - one's hiding under the moon moss.",
+    "galactic2": "The airlocks only stay open for a few seconds once you hit the switch. Run for it!",
+    "galactic3": "See the red switches? Only a donut is heavy enough to press them. Lure one on, then get out of the way.",
+    "galactic4": "The crystal pylons have to be struck one after another, fast, before they power down.",
+    "galactic5": "Clear all three satellites and the bridge to the Big Cheese's crater will appear.",
+    "era1": "Three switches are hidden under the giant ferns in this maze. Find all three to open the Rock Donut's pit.",
+    "era2": "Every corner tomb has a seal plate inside. Press all four seals to raise the bridge to the Pharaoh.",
+    "era3": "Strike the drawbridge winch, take both towers, then sprint through the portcullis before it drops!",
+    "era4": "Ring the saloon bell, then lasso a bandit onto the bank's red plate. After that, the canyon gate won't wait.",
+    "era5": "Laser gates everywhere. Some need timing, one needs a droid on the red plate, and the reactor pylons need a quick triple strike.",
+    "finale": "Five eras, five puzzles, and every boss in history waiting in the rift. This is the big one. Good luck.",
+}
+for _l in LEVELS:
+    _first = next((k for k in _l["dialogue"] if "NPC" in k), None)
+    if _first:
+        _l["dialogue"][_first].insert(1, (0, _HINTS[_l["id"]]))

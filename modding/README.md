@@ -1,6 +1,6 @@
 # Modding toolkit
 
-Source for the mod system in Food Battle Offline 2.1 and for the **Space & Time** mod.
+Source for the mod system in Food Battle Offline 2.1+ and for the **Space & Time** mod.
 See [docs/MODS.md](../docs/MODS.md) for what mods are and how players install them.
 
 This folder holds no game files. Building a mod needs your own Unity 6 project of the
@@ -12,8 +12,10 @@ game, made as described in [docs/BUILDING.md](../docs/BUILDING.md).
 |---|---|
 | `loader/FBModLoader.cs`, `loader/FBModMenu.cs` | In-game loader and Portal menu. They go in `Assets/Scripts/Assembly-CSharp/FBMod/`. |
 | `loader/FBModQuery.androidlib/` | Adds `QUERY_ALL_PACKAGES` so the game can find installed mods. It goes in `Assets/Plugins/Android/`. |
-| `editor/FBModBuilder.cs` | Editor script that adds the space backdrop and builds the bundles. It goes in `Assets/Editor/`. |
-| `tools/content.py` | **Edit this to make your own mod:** worlds, levels, base scene, theme, gravity, enemy names and looks, dialogue. |
+| `editor/FBModBuilder.cs` | Editor script that runs the level generator, adds the space / time-rift backdrop and builds the bundles. It goes in `Assets/Editor/`. |
+| `editor/FBLevelGen*.cs` | The level generator: builds each level from `layouts.json` (islands, bridges, walls, puzzles, waves, arena locks, boss move sets, navmesh). `FBLevelGen.Snapshot` writes a top-down map of every level to `tools/snaps/`. They go in `Assets/Editor/`. |
+| `tools/content.py` | **Edit this to make your own mod:** worlds, levels, base scene (used as a parts kit), theme, gravity, difficulty, enemy names and looks, dialogue. |
+| `tools/layouts.py` | **The level designs.** Islands, bridges, walls, enemies and waves, puzzles and boss tuning for each level. Writes `layouts.json`. |
 | `tools/themes.py` | Colour themes for scenery, as hue-band remaps. |
 | `tools/make_levels.py` | Generates the mod scenes, materials and textures plus `mod.json`. |
 | `tools/space_art.py` | Generates starfield and planet textures. |
@@ -43,6 +45,7 @@ and `tools/Unity6000.0.85f2`. Then:
 pip install pillow numpy
 python tools/space_art.py "$FB_PORT/ripped/ExportedProject/Assets/Mods/SpaceTime/Shared"
 python tools/make_levels.py          # scenes, materials, textures, mod.json, levels.txt
+python tools/layouts.py              # level designs -> layouts.json
 Unity -batchmode -quit -nographics -projectPath "$FB_PORT/ripped/ExportedProject" \
       -buildTarget Android -executeMethod FBModBuilder.Build
 export FB_KS_PASS=...                 # your keystore password (FB_KEYSTORE / FB_KS_ALIAS optional)
@@ -54,7 +57,12 @@ python tools/pack_mod.py "$FB_PORT/mod_src/build/spacetime" FoodBattle_Mod_Space
 
 ### Limits
 
-- Mods are data only. Enemies are re-skinned and renamed copies of existing ones,
-  so their AI and attacks stay the same.
+- Mods are data only. Enemies are re-skinned and renamed copies of existing ones.
+  Bosses can switch on any attack the game's boss AI already has (melee, ranged,
+  charge, jump smash, shockwave, summon) and get new health, damage, speed and armour,
+  but new attack types would need new code.
+- Puzzles use the game's own level scripts (pressure plates, timed plates,
+  enemy-only plates, damage targets, "all enemies dead" checks, AND-gates, move /
+  show / hide actions). Enemies that appear later (waves) need the 2.1.1 loader.
 - Bundles must be built with the same Unity version as the game (6000.0.85f2).
 - Sign every version of your mod with the same key so it can update in place.

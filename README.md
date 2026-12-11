@@ -7,7 +7,7 @@
 
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 ![Game version](https://img.shields.io/badge/game-v1.31-orange)
-![Release](https://img.shields.io/badge/release-2.1.0-blueviolet)
+![Release](https://img.shields.io/badge/release-2.1.1-blueviolet)
 ![Engine](https://img.shields.io/badge/engine-Unity_6-222222)
 ![64-bit](https://img.shields.io/badge/64--bit-supported-brightgreen)
 ![Status](https://img.shields.io/badge/status-playable-brightgreen)
@@ -53,7 +53,9 @@ available for older Android 4.x–5.x devices.
 
 **Version 2.1** adds **mods**: add-on level packs that install next to the game
 and keep your progress. The first one is the player-requested **Space & Time**
-mod, with 11 new levels across a space world and a donut time-travel arc. See
+mod: 11 brand-new levels across a space world and a donut time-travel arc, each
+with its own puzzles and boss fights, ending in the hardest level in the game.
+**2.1.1** (latest) is needed for Space & Time 2.0. See
 **[docs/MODS.md](docs/MODS.md)**.
 
 
@@ -84,17 +86,19 @@ mod, with 11 new levels across a space world and a donut time-travel arc. See
 
 ## 📱 Compatibility
 
-**2.x (Unity 6)** — recommended for Android 6.0 and newer:
+**2.x (Unity 6)** — recommended. Needs **Android 6.0+** and **OpenGL ES 3.0 or Vulkan**:
 
 | Device | Status |
 |---|---|
-| 64-bit-only devices (tested on an Android 15 64-bit-only emulator) | ✅ Tested — full play-through of the first level, shops, crafting and saving |
-| Android Studio emulator (x86_64) | ✅ Tested — runs natively |
-| 64-bit-only phones (Pixel 7 and newer, Galaxy S24/S25 and other recent flagships) | ✅ Should work (native 64-bit ARM code) |
-| Android 6 – 16 phones & tablets | ✅ Should work |
-| Chromebooks, BlueStacks 5, LDPlayer 9, MEmu, Nox | ✅ Should work (native x86_64 code included) |
-| Android 4.x – 5.x, or GPUs without OpenGL ES 3.0 / Vulkan | ❌ Not supported by Unity 6 — use **1.x** |
-| iPhone / iPad | ❌ Android only — see [why](docs/FAQ.md#can-it-run-on-iphone-or-ipad) |
+| Android Studio emulator, Android 15, 64-bit-only (x86_64) | ✅ Tested — first story levels, shops, crafting, saving and the Space & Time mod |
+| **Pixel 7 / 8 / 9 / 10**, **Galaxy S24 / S25**, Snapdragon 8 Gen 3+ / Dimensity 9300+ phones (64-bit-only) | ✅ Should work — **2.x only** |
+| Pixel 1 – 6, Galaxy S7 – S23 / A / M / Tab series, OnePlus, Xiaomi, Motorola, Nothing, OPPO, realme, vivo… (Android 6 – 16) | ✅ Should work |
+| Amazon Fire tablets on Fire OS 6+ | ✅ Should work |
+| Chromebooks, BlueStacks 5, LDPlayer 9, MEmu 9, Nox | ✅ Should work (native x86_64 code included) |
+| Android 4.x – 5.x, Fire OS 5, GPUs with only OpenGL ES 2.0 | ❌ Not supported by Unity 6 — use **1.x** |
+| HarmonyOS NEXT, Android TV, iPhone / iPad | ❌ Can't run Android touch APKs — see [why](docs/FAQ.md#can-it-run-on-iphone-or-ipad) |
+
+Tried it on a device that isn't marked tested? Tell us on the Discord so it can be added.
 
 **1.x (Unity 4.6)** — for older devices:
 
@@ -108,7 +112,7 @@ mod, with 11 new levels across a space world and a donut time-travel arc. See
 **Easy test:** try installing it. If your device can't run it, Android says
 **"App not installed"** and nothing is harmed.
 
-Full details: **[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)**
+Full device list and requirements: **[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)**
 
 ## 📥 Installing
 
