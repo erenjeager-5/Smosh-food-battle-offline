@@ -1,0 +1,60 @@
+# Modding toolkit
+
+Source for the mod system in Food Battle Offline 2.1 and for the **Space & Time** mod.
+See [docs/MODS.md](../docs/MODS.md) for what mods are and how players install them.
+
+This folder holds no game files. Building a mod needs your own Unity 6 project of the
+game, made as described in [docs/BUILDING.md](../docs/BUILDING.md).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `loader/FBModLoader.cs`, `loader/FBModMenu.cs` | In-game loader and Portal menu. They go in `Assets/Scripts/Assembly-CSharp/FBMod/`. |
+| `loader/FBModQuery.androidlib/` | Adds `QUERY_ALL_PACKAGES` so the game can find installed mods. It goes in `Assets/Plugins/Android/`. |
+| `editor/FBModBuilder.cs` | Editor script that adds the space backdrop and builds the bundles. It goes in `Assets/Editor/`. |
+| `tools/content.py` | **Edit this to make your own mod:** worlds, levels, base scene, theme, gravity, enemy names and looks, dialogue. |
+| `tools/themes.py` | Colour themes for scenery, as hue-band remaps. |
+| `tools/make_levels.py` | Generates the mod scenes, materials and textures plus `mod.json`. |
+| `tools/space_art.py` | Generates starfield and planet textures. |
+| `tools/pack_mod.py` | Packs a signed add-on APK. |
+
+## Changes to the game's own code
+
+The loader needs these small hooks (already in 2.1):
+
+- `LevelManager`: a `SceneOverride` string. `StartCurrentSelectedLevel` loads it
+  instead of the base level when it's set.
+- `LocManager.AddModStrings(Dictionary<string,string>)`: adds the mod's text to
+  every language.
+- `PlayerData.GetTotalQuestStarsCollected`: skips quests named `mod:*`.
+- `IntermissionScreen.TransitionScene`: starts
+  `FBModLoader.EnsureSceneLoads(...)`, a safety net that finishes a scene load
+  if the loading-screen transition stalls.
+- `VillageBaseScreen`: the Portal button is added at runtime by `FBModMenu`, with
+  no scene edits.
+
+## Building a mod
+
+Set `FB_PORT` to the folder that holds `ripped/ExportedProject` (your Unity project)
+and `tools/Unity6000.0.85f2`. Then:
+
+```bash
+pip install pillow numpy
+python tools/space_art.py "$FB_PORT/ripped/ExportedProject/Assets/Mods/SpaceTime/Shared"
+python tools/make_levels.py          # scenes, materials, textures, mod.json, levels.txt
+Unity -batchmode -quit -nographics -projectPath "$FB_PORT/ripped/ExportedProject" \
+      -buildTarget Android -executeMethod FBModBuilder.Build
+export FB_KS_PASS=...                 # your keystore password (FB_KEYSTORE / FB_KS_ALIAS optional)
+python tools/pack_mod.py "$FB_PORT/mod_src/build/spacetime" FoodBattle_Mod_SpaceTime.apk
+```
+
+`make_levels.py` caches recoloured textures and materials. Delete
+`Assets/Mods/SpaceTime/Textures/<theme>` or `Materials/<theme>` after you change a theme.
+
+### Limits
+
+- Mods are data only. Enemies are re-skinned and renamed copies of existing ones,
+  so their AI and attacks stay the same.
+- Bundles must be built with the same Unity version as the game (6000.0.85f2).
+- Sign every version of your mod with the same key so it can update in place.

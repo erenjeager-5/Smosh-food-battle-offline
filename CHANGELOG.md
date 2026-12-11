@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.1.0 — Mods
+
+Installs over 2.0 and keeps your save.
+
+### Added
+- **Mod support.** Add-on level packs install as separate, code-free APKs.
+  The game finds them automatically, or in `files/mods/`. A new **Portal** button
+  in the village lists each mod's worlds and levels. Mod progress is saved with
+  your normal save, and coins and items earned in mods go to your wallet. Mod
+  stars don't count towards unlocking the base game's acts. See
+  [docs/MODS.md](docs/MODS.md).
+- **Space & Time mod** (separate download, `FoodBattle_Mod_SpaceTime.apk`):
+  - **Galactic Grub**: 5 space levels (Moon Cheese Crater, Meatball Mars, Comet
+    Freeze, Nebula Noodles, The Big Cheese), with starfields, planets, low gravity,
+    Alien Jelly, Asteroid Meatballs and Moon Cheese Donuts.
+  - **Donut Time Warp**: Stone Age (Rock Donut), Ancient Egypt (Pharaoh Donut),
+    Medieval (Sir Sprinkles, Knight Donut), Wild West (Cowboy Donut), Future
+    (Cyber Donut 3000), and a finale where the era bosses team up.
+  - Re-themed scenery, re-coloured and renamed enemies, and new dialogue in every level.
+- Modding toolkit in [`modding/`](modding).
+
+### Fixed
+- A level could stay on the loading screen if its transition animation didn't
+  finish. A safety net now completes the load.
+
+### Changed
+- Needs the `QUERY_ALL_PACKAGES` permission so it can find installed mods.
+
 ## 2.0.0 — Unity 6 port
 
 The whole game rebuilt on **Unity 6** so it runs on 64-bit-only phones and

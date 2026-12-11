@@ -7,7 +7,7 @@
 
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 ![Game version](https://img.shields.io/badge/game-v1.31-orange)
-![Release](https://img.shields.io/badge/release-2.0.0-blueviolet)
+![Release](https://img.shields.io/badge/release-2.1.0-blueviolet)
 ![Engine](https://img.shields.io/badge/engine-Unity_6-222222)
 ![64-bit](https://img.shields.io/badge/64--bit-supported-brightgreen)
 ![Status](https://img.shields.io/badge/status-playable-brightgreen)
@@ -51,6 +51,11 @@ native **64-bit** code, so it also runs on phones that can't run 32-bit apps
 Android versions and on the Android Studio emulator. The 1.x build stays
 available for older Android 4.x–5.x devices.
 
+**Version 2.1** adds **mods**: add-on level packs that install next to the game
+and keep your progress. The first one is the player-requested **Space & Time**
+mod, with 11 new levels across a space world and a donut time-travel arc. See
+**[docs/MODS.md](docs/MODS.md)**.
+
 
 ## 📸 Screenshots
 
@@ -75,10 +80,11 @@ available for older Android 4.x–5.x devices.
 - ✅ **Local reminder notifications** work again
 - ✅ **Works in every game language** — pet names, levels and abilities show correctly on French, German, Italian and Spanish devices
 - ✅ **Self-contained APK** — the expansion (OBB) data is merged in; nothing else to copy
+- 🆕 **Mods (2.1)** — install add-on level packs such as **Space & Time** (11 levels: moon, Mars, comets, and a donut time-travel arc); open them from the **Portal** button in the village. [How it works](docs/MODS.md)
 
 ## 📱 Compatibility
 
-**2.0 (Unity 6)** — recommended for Android 6.0 and newer:
+**2.x (Unity 6)** — recommended for Android 6.0 and newer:
 
 | Device | Status |
 |---|---|
@@ -97,7 +103,7 @@ available for older Android 4.x–5.x devices.
 | Android phones & tablets (~2015–2022) | ✅ Tested — works |
 | Android 5 – 15 | ✅ Should work (newer Android shows an "older app" warning — install anyway) |
 | **BlueStacks 5** (PC) | ✅ Tested — works |
-| 64-bit-only phones, Android Studio emulator | ❌ Cannot run 32-bit apps — use **2.0** |
+| 64-bit-only phones, Android Studio emulator | ❌ Cannot run 32-bit apps — use **2.x** |
 
 **Easy test:** try installing it. If your device can't run it, Android says
 **"App not installed"** and nothing is harmed.
@@ -111,11 +117,13 @@ Full details: **[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)**
 | Android phone or tablet | **[docs/INSTALL-ANDROID.md](docs/INSTALL-ANDROID.md)** |
 | PC (BlueStacks, LDPlayer, MEmu, Nox) | **[docs/INSTALL-EMULATORS.md](docs/INSTALL-EMULATORS.md)** |
 | Something went wrong | **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)** |
+| Add-on mods (Space & Time) | **[docs/MODS.md](docs/MODS.md)** |
 
 > [!WARNING]
-> **Upgrading from 1.x to 2.0:** 2.0 is signed with a **new key**, so Android
+> **Upgrading from 1.x to 2.x:** 2.x is signed with a **new key**, so Android
 > won't install it over 1.x. **Uninstall 1.x first.** Saves from 1.x **don't
-> carry over** — 2.0 starts a new game.
+> carry over** — 2.x starts a new game. **2.0 → 2.1** installs over the top
+> and keeps your save.
 
 **Quick version (Android):**
 1. Get the patched APK onto your device.
@@ -180,6 +188,7 @@ problem and fix is in **[docs/TECHNICAL.md](docs/TECHNICAL.md)**.
 | [FAQ.md](docs/FAQ.md) | iOS, saves, updates, consoles and more |
 | [TECHNICAL.md](docs/TECHNICAL.md) | Every bug found and how each fix works |
 | [BUILDING.md](docs/BUILDING.md) | Building the patched APK from your own copy |
+| [MODS.md](docs/MODS.md) | Installing add-on mods, the Space & Time mod, and making mods |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 
 ## 🙏 Credits
