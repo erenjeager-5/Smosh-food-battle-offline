@@ -61,8 +61,8 @@ lets you **[move your save](docs/SAVE-TRANSFER.md)**, even from 1.x. See
 **[docs/MODS.md](docs/MODS.md)**.
 
 **Coming next: 2.2.0** remakes the Donut Time Warp with new enemies, weapons, traps and
-boss fights, and fixes enemies that stand still and gates that block the way after
-opening. It is still being tested. See the [changelog](CHANGELOG.md).
+boss fights. Fixes for enemies that stand still and gates that block the way after
+opening are being worked on. It is not released yet. See the [changelog](CHANGELOG.md).
 
 ## Screenshots
 

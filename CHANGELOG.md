@@ -29,15 +29,16 @@ Installs over any 2.x and keeps your save. Get the matching
 - Calmer colours in every mod level: no more glaring floors, neon lines or very strong
   contrast.
 
-### Fixed
+### Fixes being tested
 - **Enemies that stood still** instead of chasing you, in story levels and mod levels.
-- **Gates that blocked the way after opening.** The gate sank into the ground but still
-  stopped you from walking through.
 - **Saves that could stop loading.** Picking up an item you already owned in a mod level
   (2.1.0 to 2.1.3) stored it twice, and the game then hung on the loading screen. Damaged
   saves are repaired when 2.2.0 opens them.
 - **Charlie in the village** opened an unused map screen and left black boxes where the
   characters stand. Tapping him now opens his dialogue or his store.
+
+### Still being looked into
+- **Gates that block the way after opening** in story levels.
 
 ## 2.1.3 — Mod level loading fix
 
