@@ -59,10 +59,7 @@ at the start or end of a level. The patch uses the game's own ad-free path.
 
 ### Can I move my save to another device?
 
-Yes, with `adb` — copy `PlayerData.dat` from
-`/sdcard/Android/data/com.smosh.foodbattle/files/` on one device to the same
-place on the other. (On Android 6+, the game only uses that shared location if
-it has storage permission.)
+Yes, and from 1.x to 2.x too. See [SAVE-TRANSFER.md](SAVE-TRANSFER.md).
 
 ### How were the bugs found and fixed?
 

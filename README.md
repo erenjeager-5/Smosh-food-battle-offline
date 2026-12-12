@@ -7,7 +7,7 @@
 
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 ![Game version](https://img.shields.io/badge/game-v1.31-orange)
-![Release](https://img.shields.io/badge/release-2.1.1-blueviolet)
+![Release](https://img.shields.io/badge/release-2.1.2-blueviolet)
 ![Engine](https://img.shields.io/badge/engine-Unity_6-222222)
 ![64-bit](https://img.shields.io/badge/64--bit-supported-brightgreen)
 ![Status](https://img.shields.io/badge/status-playable-brightgreen)
@@ -55,7 +55,8 @@ available for older Android 4.x–5.x devices.
 and keep your progress. The first one is the player-requested **Space & Time**
 mod: 11 brand-new levels across a space world and a donut time-travel arc, each
 with its own puzzles and boss fights, ending in the hardest level in the game.
-**2.1.1** (latest) is needed for Space & Time 2.0. See
+**2.1.2** (latest) turns every mod level into a real quest with new enemy moves, and
+lets you **[move your save](docs/SAVE-TRANSFER.md)**, even from 1.x. See
 **[docs/MODS.md](docs/MODS.md)**.
 
 
@@ -123,12 +124,13 @@ Full device list and requirements: **[docs/COMPATIBILITY.md](docs/COMPATIBILITY.
 | PC (BlueStacks, LDPlayer, MEmu, Nox) | **[docs/INSTALL-EMULATORS.md](docs/INSTALL-EMULATORS.md)** |
 | Something went wrong | **[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)** |
 | Add-on mods (Space & Time) | **[docs/MODS.md](docs/MODS.md)** |
+| Move your save to a new device | **[docs/SAVE-TRANSFER.md](docs/SAVE-TRANSFER.md)** |
 
 > [!WARNING]
 > **Upgrading from 1.x to 2.x:** 2.x is signed with a **new key**, so Android
-> won't install it over 1.x. **Uninstall 1.x first.** Saves from 1.x **don't
-> carry over** — 2.x starts a new game. **2.0 → 2.1** installs over the top
-> and keeps your save.
+> won't install it over 1.x. To keep your progress, **[copy your save
+> out first](docs/SAVE-TRANSFER.md)**, then uninstall 1.x. Any 2.x update installs
+> over the top and keeps your save.
 
 **Quick version (Android):**
 1. Get the patched APK onto your device.

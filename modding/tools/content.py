@@ -352,3 +352,107 @@ for _l in LEVELS:
     _first = next((k for k in _l["dialogue"] if "NPC" in k), None)
     if _first:
         _l["dialogue"][_first].insert(1, (0, _HINTS[_l["id"]]))
+
+# ---- 2.1.2: every level is a quest. Hints match the new objectives; Tickputt radios in story beats. ----
+_HINTS.update({
+    "galactic1": "Follow your objective at the top of the screen. Each one you finish opens the way forward.",
+    "galactic2": "The airlock switch only holds the door for a few seconds after you step off. Run for it!",
+    "galactic3": "Heat crystals are hidden in the ice maze. Find all four and the lagoon thaws open.",
+    "galactic4": "Clear the ring, then smash the power crystals on both side clouds to reach the core.",
+    "galactic5": "Realign all three satellite dishes and the bridge to the Big Cheese's crater appears.",
+    "era1": "Fire stones are hidden in the maze's dead ends. Find them, then hunt the Mammoth Berry.",
+    "era2": "Every corner tomb has a seal inside. Press all four to raise the bridge to the Pharaoh.",
+    "era3": "Smash the drawbridge winch, storm the courtyard, take the towers and the keep.",
+    "era4": "Bandits stole the town's gold. Win the street brawl, then get those gold bags back.",
+    "era5": "Shut down the laser grid, wreck the servers and hold the reactor. Then it's you versus the Cyber Donut.",
+    "finale": "Five eras, five time anchors, and every boss in history waiting in the rift. This is the big one.",
+})
+for _l in LEVELS:
+    _first = next((k for k in _l["dialogue"] if "NPC" in k), None)
+    if _first:
+        _l["dialogue"][_first][1] = (0, _HINTS[_l["id"]])
+
+# Story beats (speaker 0 = Tickputt on the radio, 1 = you). Keys are used by layouts.py (intro / dlg=...).
+T, U = 0, 1
+BEATS = {
+    "galactic1": {
+        "intro": [(T, "Tickputt here, on the space radio! The Alien Jelly beamed Ian's Mom up to the summit of this crater."),
+                  (T, "The bridges are switched off. Find a moon switch to beam one in."), (U, "On it. Where's the snack bar?")],
+        "jelly": [(T, "Careful! Some Alien Jelly splits in two when you pop it."), (U, "Twice the jelly, twice the punching.")],
+        "ambush": [(T, "It's an ambush! The rim's sealed shut. Beat every last jelly to get out!")],
+        "rescued": [(T, "That's her! Ian's Mom is safe. Get to my portal before more jelly shows up!")],
+    },
+    "galactic2": {
+        "intro": [(T, "Meatball Mars! The meatballs have taken the old Mars base."),
+                  (T, "Watch out, they roll at you like bowling balls. When you see a red line, jump aside!"),
+                  (U, "Red line means move. Got it.")],
+        "siege": [(T, "The Dust Bowl just locked down! Two waves are coming, so hold your ground!")],
+        "ridge": [(T, "The Comet Donuts on the ridge call down meteor showers. Stay out of the red circles!")],
+    },
+    "galactic3": {
+        "intro": [(T, "Brrr! This whole comet is frozen solid, and so is the bridge."),
+                  (T, "Four heat crystals are hidden in the ice maze. Find them and the lagoon thaws."), (U, "Who hides crystals in a maze?"),
+                  (T, "Comet Donuts. They're very dramatic.")],
+        "lagoon": [(T, "The lagoon's freezing over with you on it! Hang on for 40 seconds until I can warm it up!")],
+        "vanilla": [(T, "That Stardust Vanilla fires a laser beam. Wait for the red line, then dodge!")],
+    },
+    "galactic4": {
+        "intro": [(T, "The Nebula Noodle Cloud! The jelly built a reactor in the middle of it."),
+                  (T, "Clear the ring first. Then we'll work out how to switch the reactor off."), (U, "Noodles in space. Sure, why not.")],
+        "crystals": [(T, "Power crystals on both side clouds are feeding the reactor. Smash all four!")],
+        "core": [(T, "The core's sealed you in! Hold it until the last jelly goes down!")],
+    },
+    "galactic5": {
+        "intro": [(T, "This is it, the Big Cheese's moon. He and the Jelly Queen are running everything from the crater."),
+                  (T, "Their satellites hide the crater bridge. Clear the hub and we'll knock them out of line."),
+                  (U, "Let's go cut the cheese.")],
+        "dishes": [(T, "There's a switch in every satellite. Stand on all three dishes to realign them!")],
+        "bosses": [(T, "BOTH of them at once! The Queen summons more jelly and the Big Cheese can leap across the crater!"),
+                   (U, "I'll take the cheese. Then the queen. Then a nap.")],
+    },
+    "era1": {
+        "intro": [(T, "My time portal dropped you in the Stone Age! The Rock Donut has stolen a time shard."),
+                  (T, "Without it we can't jump to the next era. The way to its pit is hidden."), (U, "Hidden how?"),
+                  (T, "Fire stones. Three of them, somewhere in that boulder maze.")],
+        "stones": [(T, "Watch the Pebble Holes. They explode when you pop them, so step out of the red ring!")],
+        "rock": [(T, "The Rock Donut! It drops rocks from the sky and shakes the ground. Watch for red circles!")],
+    },
+    "era2": {
+        "intro": [(T, "Ancient Egypt! The Pharaoh Donut has sealed himself inside his pyramid with a time shard."),
+                  (T, "Clear the courtyard, then break the four tomb seals."), (U, "Do mummies count as leftovers?")],
+        "seals": [(T, "Every tomb locks behind you. The mummies throw bandages to reel you in, so keep moving!")],
+        "pharaoh": [(T, "The Pharaoh! He summons mummies and fires curse beams. And he can rewrap himself once, so don't let up!")],
+    },
+    "era3": {
+        "intro": [(T, "Medieval times! Sir Sprinkles has locked himself in his castle with a time shard."),
+                  (T, "First the drawbridge. Smash that winch on the riverbank!"), (U, "Storming a castle. I've always wanted to do this.")],
+        "yard": [(T, "The courtyard's slammed shut! Take out the defenders, then the towers will open.")],
+        "keep": [(T, "The Royal Guard holds the keep. The Princess will call in more squires, so get her first!")],
+        "knight": [(T, "Sir Sprinkles! When he lowers his lance he charges in a straight line. Get out of the way!")],
+    },
+    "era4": {
+        "intro": [(T, "The Wild West! The Cowboy Donut's gang robbed the Donut Gulch bank."),
+                  (T, "Win the brawl in the street, then track down the stolen gold."), (U, "This town ain't big enough for the both of us.")],
+        "gold": [(T, "Three bags of gold: one in the saloon, one at the bank, one up the street. Lasso Holes will try to rope you!")],
+        "cowboy": [(T, "Showdown! The Cowboy Donut ropes you in, then quick-draws. Keep moving and dodge the red lines!")],
+    },
+    "era5": {
+        "intro": [(T, "The far future! Cyber Donut 3000 has taken over the whole station."),
+                  (T, "Shut down the laser grid first. Those droids are packing lasers."), (U, "Beep boop. Punch time.")],
+        "servers": [(T, "Two server cores are keeping the reactor bridge offline. Wreck them both!")],
+        "reactor": [(T, "MELTDOWN! The reactor's locked. Hold on for 45 seconds while I vent it!")],
+        "cyber": [(T, "Cyber Donut 3000! Lasers, drones, orbital strikes, shields... and it can reboot itself!"),
+                  (U, "Have you tried turning it off and punching it again?")],
+    },
+    "finale": {
+        "intro": [(T, "The Time Rift! Every donut boss in history has joined forces in there."),
+                  (T, "Five time anchors are holding the rift open, one in each era island around the hub."),
+                  (T, "Smash them all and I can open a bridge into the rift."), (U, "Every boss, at the same time? Cool cool cool.")],
+        "anchors": [(T, "Every era island locks you in with its elite donuts. Smash the anchor, then fight your way out!")],
+        "final": [(T, "THIS IS IT! Five waves, and they can all rewind time! The Rock Donut, the Pharaoh, Sir Sprinkles, the Cowboy, the Cyber Donut, the Big Cheese AND the Jelly Queen!"),
+                  (U, "...I'm going to need a bigger snack.")],
+        "sealed": [(T, "You did it! Grab the Time Donut to seal the rift forever!")],
+    },
+}
+for _l in LEVELS:
+    _l["beats"] = BEATS.get(_l["id"], {})

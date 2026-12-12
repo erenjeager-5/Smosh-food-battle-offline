@@ -82,6 +82,7 @@
 ## Saves
 
 Saves live inside that emulator instance. Deleting the instance or uninstalling
-the game deletes the save.
+the game deletes the save. To keep it or move it to a phone, see
+[SAVE-TRANSFER.md](SAVE-TRANSFER.md).
 
 More help → [TROUBLESHOOTING.md](TROUBLESHOOTING.md)

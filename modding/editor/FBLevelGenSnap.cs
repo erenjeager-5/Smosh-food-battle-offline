@@ -78,13 +78,11 @@ public static partial class FBLevelGen
                 if (nav[i]) { int x = i % S, y = i / S; var c = tex.GetPixel(x, y); tex.SetPixel(x, y, Color.Lerp(c, new Color(0.2f, 0.4f, 1f), 0.35f)); }
 
             foreach (var o in FindAll<NavMeshObstacle>()) if (o.gameObject.activeInHierarchy) dot(o.transform.position, Color.yellow, 5);
-            foreach (var s in FindAll<SwitchNode>())
-                dot(s.transform.position, s.m_filter.Contains(GameConsts.ObjectTag.ENEMY) ? Color.magenta : Color.red, 7);
+            foreach (var s in FindAll<FBPlate>()) dot(s.transform.position, Color.red, 7);
+            foreach (var s in FindAll<FBPickup>()) dot(s.transform.position, Color.cyan, 7);
+            foreach (var s in FindAll<BreakableObject>()) if (s.name == "Crystal") dot(s.transform.position, Color.magenta, 7);
             foreach (var e in FindAll<EnemyController>())
                 dot(e.transform.position, e.GetComponent<BossController>() ? new Color(0.6f, 0.1f, 0.9f) : new Color(1f, 0.5f, 0f), e.GetComponent<BossController>() ? 9 : 4);
-            foreach (var c in FindAll<ConditionNode>())
-                if (c.m_conditionType == ConditionNode.ConditionType.OBJECTS_TAKE_DAMAGE)
-                    foreach (var t in c.m_objectList) if (t) dot(t.transform.position, Color.cyan, 7);
             foreach (var s in FindAll<StarCage>()) dot(s.transform.position, new Color(1f, 0.85f, 0f), 8);
             foreach (var s in FindAll<PlayerSpawnPoint>()) dot(s.transform.position, Color.green, 9);
             foreach (var s in FindAll<QuestEndTFG>()) dot(s.transform.position, Color.white, 9);
@@ -94,12 +92,11 @@ public static partial class FBLevelGen
                 if (!NavMesh.SamplePosition(c.transform.position, out var hit, 1.5f, NavMesh.AllAreas))
                     Debug.Log("[FBSnap] " + parts[0] + " OFF-NAV " + what + " " + c.name + " at " + c.transform.position.ToString("F1") + " parent=" + (c.transform.parent ? c.transform.parent.name : "-"));
             };
-            foreach (var s in FindAll<SwitchNode>()) if (s.name != "ArenaTrigger") check(s, "switch");
+            foreach (var s in FindAll<FBPlate>()) check(s, "plate");
+            foreach (var s in FindAll<FBPickup>()) check(s, "pickup");
+            foreach (var s in FindAll<BreakableObject>()) if (s.name == "Crystal") check(s, "crystal");
             foreach (var e in FindAll<EnemyController>()) check(e, "enemy");
             foreach (var s in FindAll<StarCage>()) check(s, "star");
-            foreach (var c in FindAll<ConditionNode>())
-                if (c.m_conditionType == ConditionNode.ConditionType.OBJECTS_TAKE_DAMAGE)
-                    foreach (var t in c.m_objectList) if (t) check(t.transform, "target");
             tex.Apply();
             File.WriteAllBytes(Path.Combine(outDir, parts[0] + ".png"), tex.EncodeToPNG());
             Debug.Log("[FBSnap] " + parts[0] + " nav tris=" + tri.indices.Length / 3);

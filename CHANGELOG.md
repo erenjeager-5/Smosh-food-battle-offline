@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.1.2 — Real quests, new enemy moves, save transfer
+
+Installs over any 2.x and keeps your save. Get the matching
+`FoodBattle_Mod_SpaceTime.apk` (mod version 2.1) too.
+
+### Added
+- **Every Space & Time level is now a real quest**: on-screen objectives, story scenes,
+  waves, survival timers, an arrow to the next goal, and a portal at the end.
+- **13 new enemy moves**, such as dashes, meteors, lassos, lasers, teleports, shields and
+  time rewinds. Attacks show a red warning first so you can dodge.
+- **Move your save.** A **Save** button in the village exports and imports your
+  progress, including saves from the old 1.x game. See
+  [docs/SAVE-TRANSFER.md](docs/SAVE-TRANSFER.md).
+
+### Changed
+- **The finale is much harder**: tougher enemies, three waves on each era island, and
+  a five-wave final battle that ends with all seven bosses at once.
+- Space & Time 2.1 needs game 2.1.2. Older versions say they need an update.
+
+### Fixed
+- **Your progress is now written to the device as you play.** Before, it was only written
+  when you left the app, so a crash lost everything since you opened it.
+- Mod levels that couldn't be finished, or could trap you on a side island.
+- Mod levels with ground so bright or dark that it was hard to see.
+
+### Docs
+- Saves from 1.x **do** work in 2.x. The docs used to say they didn't.
+
 ## 2.1.1 — Space & Time 2.0
 
 Installs over 2.0 / 2.1.0 and keeps your save. Get the matching

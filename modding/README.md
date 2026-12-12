@@ -11,6 +11,8 @@ game, made as described in [docs/BUILDING.md](../docs/BUILDING.md).
 | Path | What |
 |---|---|
 | `loader/FBModLoader.cs`, `loader/FBModMenu.cs` | In-game loader and Portal menu. They go in `Assets/Scripts/Assembly-CSharp/FBMod/`. |
+| `loader/FBQuest.cs`, `FBArena.cs`, `FBAbility.cs` and the other `FB*.cs` | Quest objectives, waves, gates, pickups and the 13 enemy moves. Same folder as the loader. |
+| `loader/FBSaveTransfer.cs`, `loader/FBSaveActivity.java` | Save export and import. The Java file goes in `Assets/Plugins/Android/`. |
 | `loader/FBModQuery.androidlib/` | Adds `QUERY_ALL_PACKAGES` so the game can find installed mods. It goes in `Assets/Plugins/Android/`. |
 | `editor/FBModBuilder.cs` | Editor script that runs the level generator, adds the space / time-rift backdrop and builds the bundles. It goes in `Assets/Editor/`. |
 | `editor/FBLevelGen*.cs` | The level generator: builds each level from `layouts.json` (islands, bridges, walls, puzzles, waves, arena locks, boss move sets, navmesh). `FBLevelGen.Snapshot` writes a top-down map of every level to `tools/snaps/`. They go in `Assets/Editor/`. |
@@ -33,6 +35,10 @@ The loader needs these small hooks (already in 2.1):
 - `IntermissionScreen.TransitionScene`: starts
   `FBModLoader.EnsureSceneLoads(...)`, a safety net that finishes a scene load
   if the loading-screen transition stalls.
+- `PersistenceManager.SaveCacheRequest.Process`: calls `SaveCacheInternal()`. It used to
+  call a coroutine that never ran, so nothing was written until the app was paused.
+  `PlayerData.SavePersistentData` queues `SaveCacheAsync` after each save.
+- `GameplayHUD`: shows `FBQuest.Current.HudText` during mod quests.
 - `VillageBaseScreen`: the Portal button is added at runtime by `FBModMenu`, with
   no scene edits.
 

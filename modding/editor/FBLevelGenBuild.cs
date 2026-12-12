@@ -22,16 +22,27 @@ public static partial class FBLevelGen
         public float hp = 1f, dmg = 1f;
         public int start, end, seed;
         public Room[] rooms; public Link[] links; public Wall[] walls; public Thing[] things; public BossTune[] bosses;
+        public string questName, intro;
+        public QStep[] steps; public AbilitySpec[] abilities;
+    }
+    [Serializable] public class QStep
+    {
+        public int kind; public string text, target, dlg, done; public float[] pts; public float radius; public string[] opens;
+    }
+    [Serializable] public class AbilitySpec
+    {
+        public string enemy, template, shout; public int kind, count; public float cooldown, range, damage, radius;
     }
     [Serializable] public class Room
     {
-        public string name; public float x, z, w, d; public int disc, lockIn;
-        public string[] enemies, wave2, wave3;
+        public string name; public float x, z, w, d, survive; public int disc, lockIn;
+        public string[] enemies, wave2, wave3, wave4, wave5;
     }
     [Serializable] public class Link
     {
+        public string name;
         public int a, b, hidden; public float width = 4f, time;
-        public string gate;      // requirement tokens joined by '+': plate, hidden, lure, targets, clear, rooms, timed
+        public string gate;      // "" open, "quest" (opened by an objective), side puzzles: plate, timed, hidden, crystals
         public float[] pts;      // x,z pairs: plates / targets
         public int[] rooms;      // rooms that must be cleared ("rooms" token)
     }
@@ -153,7 +164,7 @@ public static partial class FBLevelGen
         // Pieces this scene lacks come from the other mod scenes ("level/name" in the layout, or defaults).
         var imports = new List<KeyValuePair<string, string>>();
         foreach (var room in L.rooms)
-            foreach (var spec in (room.enemies ?? new string[0]).Concat(room.wave2 ?? new string[0]).Concat(room.wave3 ?? new string[0]))
+            foreach (var spec in (room.enemies ?? new string[0]).Concat(room.wave2 ?? new string[0]).Concat(room.wave3 ?? new string[0]).Concat(room.wave4 ?? new string[0]).Concat(room.wave5 ?? new string[0]))
             {
                 string id = spec.Split(':')[0];
                 if (id.Contains("/") && !kit.enemies.ContainsKey(id)) imports.Add(new KeyValuePair<string, string>(id, id));
@@ -165,6 +176,11 @@ public static partial class FBLevelGen
         if (!kit.target) imports.Add(new KeyValuePair<string, string>("@target", "era2/@target"));
         if (!kit.chest) imports.Add(new KeyValuePair<string, string>("@chest", "galactic1/@chest"));
         if (!kit.grass) imports.Add(new KeyValuePair<string, string>("@grass", "galactic1/@grass"));
+        if (!kit.boulder && L.id != "galactic2") imports.Add(new KeyValuePair<string, string>("@boulder", "galactic2/@boulder"));
+        // Summon templates that this level's own scene doesn't have.
+        foreach (var ab in L.abilities ?? new AbilitySpec[0])
+            if (!string.IsNullOrEmpty(ab.template) && ab.template.Contains("/") && !kit.enemies.ContainsKey(ab.template))
+                imports.Add(new KeyValuePair<string, string>(ab.template, ab.template));
         Import(kit, imports, paths, scene);
 
         // ---- keep the level's plumbing, delete everything else ----
@@ -257,7 +273,7 @@ public static partial class FBLevelGen
             l.color = Color.Lerp(lc, Color.white, (i % 3) * 0.2f);
         }
         var prel = envRoot.GetComponent<MeshPrelighter>();
-        if (prel != null) prel.lightParent = null;
+        if (prel != null) { prel.lightParent = null; }   // FBModBuilder calls BalanceLight last, after it has tinted the lights
 
         // ---- gameplay ----
         var startR = L.rooms[L.start];
@@ -281,13 +297,7 @@ public static partial class FBLevelGen
         var endThing = (L.things ?? new Thing[0]).FirstOrDefault(t => t.kind == "tfg");
         tfg.transform.position = endThing != null ? new Vector3(endThing.x, 0f, endThing.z) : RoomCenter(L.rooms[L.end]);
 
-        var roomEnemies = new List<List<GameObject>>();
-        for (int i = 0; i < L.rooms.Length; i++) roomEnemies.Add(PlaceEnemies(L, i, kit, play));
-        foreach (var bt in L.bosses ?? new BossTune[0]) TuneBoss(bt, play);
-
-        for (int i = 0; i < L.rooms.Length; i++)
-            if (L.rooms[i].lockIn != 0) LockIn(L, i, roomEnemies[i], kit, play);
-        for (int i = 0; i < L.links.Length; i++) BuildLink(L, i, kit, play, bridges[i], roomEnemies);
+        BuildGameplay(L, kit, play, bridges, npcs, tfg.GetComponent<QuestEndTFG>());
         foreach (var t in L.things ?? new Thing[0]) PlaceThing(t, kit, play);
 
         // ---- navmesh ----
@@ -304,7 +314,7 @@ public static partial class FBLevelGen
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
         Debug.Log("[FBLevelGen] built " + L.id + ": " + L.rooms.Length + " islands, " + L.links.Length + " links, " +
-                  FindAll<EnemyController>(true).Length + " enemies, " + FindAll<BaseNode>(true).Length + " puzzle nodes");
+                  FindAll<EnemyController>(true).Length + " enemies, " + (L.steps ?? new QStep[0]).Length + " objectives, " + FindAll<FBAbility>(true).Length + " enemy moves");
     }
 
     // ---------------------------------------------------------------- kit helpers
@@ -350,12 +360,15 @@ public static partial class FBLevelGen
                 GameObject found = null;
                 var roots = src.GetRootGameObjects();
                 Func<IEnumerable<GameObject>> all = () => roots.SelectMany(r => r.GetComponentsInChildren<Transform>(true)).Select(t => t.gameObject);
-                if (what == "@plate") { var s = all().Select(g => g.GetComponent<SwitchNode>()).FirstOrDefault(s2 => s2 && s2.name.Contains("PressurePlate")); if (s) found = PlateRoot(s.transform).gameObject; }
+                // Levels generated earlier in this run only have converted plates (tile marked by FBPlate).
+                if (what == "@plate" && (found = all().FirstOrDefault(g => g.name == "PressurePlate_Gen")) != null) { }
+                else if (what == "@plate") { var s = all().Select(g => g.GetComponent<SwitchNode>()).FirstOrDefault(s2 => s2 && s2.name.Contains("PressurePlate")); if (s) found = PlateRoot(s.transform).gameObject; }
                 else if (what == "@gate") found = all().FirstOrDefault(g => g.name == "largeGate");
                 else if (what.StartsWith("@star")) found = all().FirstOrDefault(g => g.GetComponent<StarCage>() && g.GetComponent<StarCage>().ProgressBit == int.Parse(what.Substring(5)));
                 else if (what == "@target") found = all().FirstOrDefault(g => g.GetComponent<BreakableObject>() && g.name.Contains("Pole"));
                 else if (what == "@chest") found = all().FirstOrDefault(g => g.GetComponent<BreakableObject>() && g.name.StartsWith("RegularChest"));
                 else if (what == "@grass") found = all().FirstOrDefault(g => g.GetComponent<BreakableObject>() && g.name == "tall grass");
+                else if (what == "@boulder") found = all().FirstOrDefault(g => g.GetComponent<BreakableObject>() && g.name.Contains("Boulder"));
                 else found = all().FirstOrDefault(g => g.GetComponent<EnemyController>() && LocId(g) == what);
                 if (found == null) { Debug.LogWarning("[FBLevelGen] import not found: " + kv.Value); continue; }
                 var copy = UnityEngine.Object.Instantiate(found);
@@ -372,6 +385,7 @@ public static partial class FBLevelGen
                     case "@target": kit.target = copy; break;
                     case "@chest": kit.chest = copy; break;
                     case "@grass": kit.grass = copy; break;
+                    case "@boulder": kit.boulder = copy; break;
                     default: kit.enemies[kv.Key] = copy; break;
                 }
             }
@@ -690,6 +704,44 @@ public static partial class FBLevelGen
         AssetDatabase.DeleteAsset(matPath);
         AssetDatabase.CreateAsset(mat, matPath);
         return mat;
+    }
+
+    // The source scenes were lit for other ground textures, so some came out pure white and others nearly black.
+    // Works out how bright the ground will end up and scales the lighting into a comfortable range.
+    public static void BalanceLight(string id)
+    {
+        var prel = FindAll<MeshPrelighter>().FirstOrDefault();
+        var gr = FindAll<MeshRenderer>().FirstOrDefault(r => r.name.StartsWith("Env_Gen_Ground"));
+        if (prel == null || gr == null || gr.sharedMaterial == null) { Debug.LogWarning("[FBLevelGen] light " + id + ": no prelighter or ground"); return; }
+        var ground = gr.sharedMaterial;
+        Color tex = Color.black; float weight = 0f;
+        for (int i = 1; i <= 3; i++)
+        {
+            string path = AssetDatabase.GetAssetPath(ground.GetTexture("_Tex" + i));
+            var t = new Texture2D(2, 2);
+            if (string.IsNullOrEmpty(path) || !File.Exists(path) || !t.LoadImage(File.ReadAllBytes(path))) continue;
+            var px = t.GetPixels32();
+            Color sum = Color.black; int n = 0;
+            for (int k = 0; k < px.Length; k += 37) { sum += (Color)px[k]; n++; }
+            float w = i == 3 ? 0.25f : 0.4f;
+            tex += sum / n * w; weight += w;
+        }
+        if (weight <= 0f) return;
+        tex /= weight;
+        float p2 = prel.intensity * prel.intensity;
+        Color lit = prel.ambientColor;
+        foreach (var l in FindAll<Light>(false))
+        {
+            float k = l.intensity * l.intensity * p2;
+            if (l.type == LightType.Directional) lit += l.color * k * Mathf.Max(0f, -l.transform.forward.y);
+        }
+        lit += new Color(1f, 1f, 1f) * (0.55f * 0.55f * p2 * 0.7f);   // island light near the middle of an island
+        float bright = Mathf.Max(lit.r * tex.r, lit.g * tex.g, lit.b * tex.b);
+        float want = Mathf.Clamp(bright, 0.42f, 0.68f);
+        float s = want / Mathf.Max(0.01f, bright);
+        Debug.Log("[FBLevelGen] light " + id + ": ground brightness " + bright.ToString("F2") + " -> " + want.ToString("F2"));
+        prel.intensity *= Mathf.Sqrt(s);
+        prel.ambientColor = new Color(prel.ambientColor.r * s, prel.ambientColor.g * s, prel.ambientColor.b * s, 1f);
     }
 
     static Material SkirtMaterial(Kit kit, string dir)

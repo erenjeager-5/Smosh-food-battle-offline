@@ -265,6 +265,7 @@ public static class FBModBuilder
             RenderSettings.ambientLight = RenderSettings.ambientSkyColor;
         }
         RenderSettings.fog = false;
+        FBLevelGen.BalanceLight(Path.GetFileNameWithoutExtension(scenePath));
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);

@@ -24,7 +24,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from themes import recolor, theme_color, tint  # noqa: E402
 
-PORT = os.environ.get("FB_PORT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # folder holding ripped/, tools/ and mod_src/
+PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ASSETS = os.path.join(PORT, "ripped", "ExportedProject", "Assets")
 OUT = os.path.join(ASSETS, "Mods", "SpaceTime")
 BUILD = os.path.join(PORT, "mod_src", "build", "spacetime")
@@ -123,9 +123,9 @@ def material_copy(mat_guid, kind, arg):
     return g
 
 
-def dialogue_copy(level, src_name, lines):
+def dialogue_copy(level, src_name, lines, name=None):
     src = os.path.join(ASSETS, "MonoBehaviour", src_name + ".asset")
-    name = "ST_%s_%s" % (level["id"], src_name.replace(" ", ""))
+    name = name or "ST_%s_%s" % (level["id"], src_name.replace(" ", ""))
     text = open(src, encoding="utf-8").read()
     head = text.split("  DialogueCollections:")[0].replace("m_Name: " + src_name, "m_Name: " + name)
     body = ["  DialogueCollections:", "  - Difficulty: 0", "    Dialogue:"]
@@ -259,6 +259,12 @@ def build_level(level):
         scene = scene.replace("guid: " + old, "guid: " + new)
         strings.update(s)
 
+    # quest story beats: new dialogue assets (Tickputt's portrait from the level's portal dialogue)
+    tfg_src = next(k for k in level["dialogue"] if "TFG" in k)
+    for key, lines in level.get("beats", {}).items():
+        _, _, s = dialogue_copy(level, tfg_src, lines, "ST_%s_B_%s" % (level["id"], key))
+        strings.update(s)
+
     dst = os.path.join(OUT, level["id"], level["scene"] + ".unity")
     write(dst, scene)
     write(dst + ".meta", "fileFormatVersion: 2\nguid: %s\nDefaultImporter:\n  externalObjects: {}\n  userData: \n"
@@ -282,9 +288,9 @@ def main(only):
             "baseLevel": l["baseLevel"], "gravityScale": l.get("gravityScale", 1.0), "isFinale": l.get("isFinale", False),
         } for i, l in enumerate(lv)]))
     manifest = {
-        "id": MOD_ID, "name": "Space & Time", "version": "2.0",
+        "id": MOD_ID, "name": "Space & Time", "version": "2.1",
         "description": "Galactic Grub and the Donut Time Warp: new worlds for Food Battle.",
-        "loaderVersion": 1, "worlds": worlds,
+        "loaderVersion": 2, "worlds": worlds,
         "strings": [{"id": k, "text": v} for k, v in sorted(strings.items())],
     }
     os.makedirs(BUILD, exist_ok=True)

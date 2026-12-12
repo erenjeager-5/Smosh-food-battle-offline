@@ -5,28 +5,76 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 
-// Gameplay half of the level generator: enemies, waves, bosses, arena locks and puzzle gates.
+// Gameplay half of the level generator: enemies and waves, arenas, gates and bridges, side puzzles, the quest
+// (FBQuest objectives with story beats) and the new enemy moves (FBAbility). Everything here is distance based,
+// so nothing depends on physics triggers or the old node graph (which could soft-lock a level).
 public static partial class FBLevelGen
 {
-    static List<GameObject> PlaceEnemies(LevelLayout L, int i, Kit kit, Transform play)
+    class RoomPlay
+    {
+        public List<GameObject> enemies = new List<GameObject>();
+        public List<GameObject> waves = new List<GameObject>();
+        public FBArena arena;
+    }
+
+    static readonly Color CrystalTint = new Color(0.55f, 0.85f, 1f);
+    static readonly Color ItemTint = new Color(0.45f, 1f, 0.85f);
+
+    static void BuildGameplay(LevelLayout L, Kit kit, Transform play, Dictionary<int, GameObject> bridges,
+                              List<GameObject> npcs, QuestEndTFG tfg)
+    {
+        var steps = L.steps ?? new QStep[0];
+        MakeFxBank(play);
+
+        // Rooms an arena objective points at always get an arena, even without a lock or extra waves.
+        var arenaRooms = new HashSet<int>();
+        foreach (var s in steps) if (s.kind == (int)FBQuest.Kind.Arena) foreach (int r in RoomTargets(L, s.target)) arenaRooms.Add(r);
+
+        var rooms = new List<RoomPlay>();
+        for (int i = 0; i < L.rooms.Length; i++) rooms.Add(PlaceEnemies(L, i, kit, play, arenaRooms.Contains(i)));
+        foreach (var bt in L.bosses ?? new BossTune[0]) TuneBoss(bt, play);
+        for (int i = 0; i < L.rooms.Length; i++)
+            if (rooms[i].waves.Count > 0) rooms[i].arena = MakeArena(L, i, rooms[i], kit, play);
+
+        var gates = new Dictionary<string, FBGate>();
+        for (int i = 0; i < L.links.Length; i++) BuildLink(L, i, kit, play, bridges[i], gates);
+
+        var templates = MakeTemplates(L, kit, play);
+        BuildQuest(L, kit, play, rooms, gates, npcs, tfg);
+        AddAbilities(L, play, templates);
+    }
+
+    static IEnumerable<int> RoomTargets(LevelLayout L, string target)
+    {
+        foreach (var t in (target ?? "").Split(','))
+        {
+            if (!t.StartsWith("room:")) continue;
+            int idx = Array.FindIndex(L.rooms, r => r.name == t.Substring(5));
+            if (idx >= 0) yield return idx;
+        }
+    }
+
+    // ---------------------------------------------------------------- enemies
+    static RoomPlay PlaceEnemies(LevelLayout L, int i, Kit kit, Transform play, bool forceArena)
     {
         var rm = L.rooms[i];
-        var all = new List<GameObject>();
+        var rp = new RoomPlay();
         var occupied = new List<Vector3>();
         if (i == L.start) occupied.Add(RoomCenter(rm));
-        var waves = new[] { rm.enemies, rm.wave2, rm.wave3 };
-        List<GameObject> previous = null;
+        var waves = new[] { rm.enemies, rm.wave2, rm.wave3, rm.wave4, rm.wave5 };
+        bool staged = rm.lockIn != 0 || rm.survive > 0 || forceArena || (rm.wave2 != null && rm.wave2.Length > 0);
         for (int w = 0; w < waves.Length; w++)
         {
             var specs = waves[w];
             if (specs == null || specs.Length == 0) continue;
             Transform parent = play;
-            if (w > 0)
+            if (staged)
             {
                 parent = new GameObject("Wave" + (w + 1) + "_" + rm.name).transform;
                 parent.SetParent(play, false);
+                parent.position = RoomCenter(rm);
+                rp.waves.Add(parent.gameObject);
             }
-            var placed = new List<GameObject>();
             foreach (var spec in specs)
             {
                 var parts = spec.Split(':');
@@ -42,29 +90,21 @@ public static partial class FBLevelGen
                     var pos = FreeSpot(rm, occupied, i == L.start ? 4.5f : 0f);
                     occupied.Add(pos);
                     var e = Spawn(tpl, parent, pos, R(0, 360));
-                    e.transform.rotation = Quaternion.Euler(0, R(0, 360), 0);
-                    var ec = e.GetComponent<EnemyController>();
-                    if (ec) ec.Nodes = new GameObject[0];
-                    var cc = e.GetComponent<CombatController>();
-                    if (cc) { cc.MaxHealth *= L.hp; cc.baseDamage *= L.dmg; }
-                    placed.Add(e);
+                    Scale(L, e);
+                    rp.enemies.Add(e);
                 }
             }
-            if (w > 0)
-            {
-                parent.gameObject.SetActive(false);
-                if (previous != null && previous.Count > 0)
-                {
-                    var cond = Cond(play, "WaveCheck" + (w + 1) + "_" + rm.name, ConditionNode.ConditionType.ARE_OBJECTS_DEAD, previous, 0f);
-                    var show = Act(play, "WaveSpawn" + (w + 1) + "_" + rm.name, ActionNode.ActionType.SetActive, parent.gameObject, true);
-                    show.m_actionDelay = 1.2f;
-                    cond.m_outputNodes.Add(show);
-                }
-            }
-            all.AddRange(placed);
-            if (placed.Count > 0) previous = placed;
+            if (staged && rp.waves.Count > 1) parent.gameObject.SetActive(false);
         }
-        return all;
+        return rp;
+    }
+
+    static void Scale(LevelLayout L, GameObject e)
+    {
+        var ec = e.GetComponent<EnemyController>();
+        if (ec) ec.Nodes = new GameObject[0];
+        var cc = e.GetComponent<CombatController>();
+        if (cc) { cc.MaxHealth *= L.hp; cc.baseDamage *= L.dmg; }
     }
 
     // Distance from a room's centre to its edge along a direction.
@@ -126,69 +166,36 @@ public static partial class FBLevelGen
                 if (s.m_hasSummon) s.m_chanceToSummon = Mathf.Max(s.m_chanceToSummon, 0.12f);
                 if (s.m_hasRanged) s.m_chanceToDoSpecialRanged = Mathf.Max(s.m_chanceToDoSpecialRanged, 0.2f);
                 if (!s.m_hasMelee && !s.m_hasRanged && !s.m_hasChargeAttack) s.m_hasMelee = true;
-                Debug.Log("[FBLevelGen] boss " + id + " moves=" + bt.moves + " ranged=" + s.m_hasRanged + " summon=" + s.m_hasSummon);
             }
         }
     }
 
-    // ---------------------------------------------------------------- nodes
-    static ConditionNode Cond(Transform parent, string name, ConditionNode.ConditionType type, List<GameObject> objs, float timed)
+    // ---------------------------------------------------------------- arenas, gates, puzzles
+    static FBArena MakeArena(LevelLayout L, int i, RoomPlay rp, Kit kit, Transform play)
     {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        var c = go.AddComponent<ConditionNode>();
-        c.m_conditionType = type;
-        c.m_objectList = new List<GameObject>(objs);
-        c.m_conditionRegion = null;
-        c.m_outputNodes = new List<BaseNode>();
-        if (timed > 0) { c.m_IsTimed = true; c.m_timeToDeactivate = timed; }
-        return c;
-    }
-
-    static ActionNode Act(Transform parent, string name, ActionNode.ActionType type, GameObject target, bool once)
-    {
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        var a = go.AddComponent<ActionNode>();
-        a.m_actionType = type;
-        a.m_targetObject = target;
-        a.m_activateOnce = once;
-        a.m_outputNodes = new List<BaseNode>();
-        return a;
-    }
-
-    static SwitchNode Plate(Kit kit, Transform parent, Vector3 pos, string name, bool timed, float time, bool enemyOnly)
-    {
-        var go = Spawn(kit.plate, parent, pos, 0f);
-        go.name = name;
-        var sw = go.GetComponentInChildren<SwitchNode>(true);
-        foreach (var extra in go.GetComponentsInChildren<SwitchNode>(true))
-            if (extra != sw) UnityEngine.Object.DestroyImmediate(extra.gameObject);
-        // Some plate models have their trigger offset from the root: put the trigger itself on the spot.
-        var off = pos - sw.transform.position; off.y = 0f;
-        go.transform.position += off;
-        sw.m_outputNodes = new List<BaseNode>();
-        sw.m_timedSwitch = timed;
-        sw.m_activateTime = timed ? time : sw.m_activateTime;
-        sw.m_deactivateOnExit = false;
-        sw.m_requiresNode = null;
-        sw.m_filter = new List<GameConsts.ObjectTag> { enemyOnly ? GameConsts.ObjectTag.ENEMY : GameConsts.ObjectTag.PLAYER };
-        if (enemyOnly)
+        var rm = L.rooms[i];
+        var go = new GameObject("Arena_" + rm.name);
+        go.transform.SetParent(play, false);
+        go.transform.position = RoomCenter(rm);
+        var a = go.AddComponent<FBArena>();
+        a.radius = rm.disc != 0 ? rm.w * 0.5f : Mathf.Min(rm.w, rm.d) * 0.5f + 1f;
+        a.surviveTime = rm.survive;
+        a.waves = rp.waves.ToArray();
+        a.startText = rm.survive > 0 ? "Hold out for " + Mathf.RoundToInt(rm.survive) + " seconds!"
+                    : rm.lockIn != 0 ? "Locked in! Beat every enemy!" : "Ambush!";
+        var doors = new List<FBGate>();
+        if (rm.lockIn != 0)
         {
-            // Lure plates glow red so players can tell them apart.
-            foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            foreach (var lk in L.links)
             {
-                var mats = r.sharedMaterials.Select(m =>
-                {
-                    if (m == null) return m;
-                    var c = new Material(m) { name = m.name + "_lure" };
-                    if (c.HasProperty("_Color")) c.SetColor("_Color", new Color(1f, 0.35f, 0.3f));
-                    return c;
-                }).ToArray();
-                r.sharedMaterials = mats;
+                if (lk.a != i && lk.b != i) continue;
+                var me = RoomCenter(rm);
+                var dir = Flat(RoomCenter(L.rooms[lk.a == i ? lk.b : lk.a]) - me);
+                doors.Add(MakeGate(kit, go.transform, me + dir * (EdgeDist(rm, dir) + Rim * 0.5f + 0.4f), dir, lk.width, "ArenaDoor", true));
             }
         }
-        return sw;
+        a.doors = doors.ToArray();
+        return a;
     }
 
     static GameObject Gate(Kit kit, Transform parent, Vector3 pos, Vector3 dir, float width, string name)
@@ -209,175 +216,346 @@ public static partial class FBLevelGen
         g.transform.position = pos;
         g.transform.rotation = Quaternion.LookRotation(dir);
         g.transform.localScale = new Vector3((width + 1.2f) / gw, 1f, 1f);
+        foreach (var n in g.GetComponentsInChildren<BaseNode>(true)) UnityEngine.Object.DestroyImmediate(n);
         return g;
     }
 
-    static void WireRequirements(Transform parent, string name, List<BaseNode> sources, List<ActionNode> effects)
+    static NavMeshObstacle Blocker(Transform parent, Vector3 pos, Vector3 dir, Vector3 size)
     {
-        if (sources.Count == 0) return;
-        if (sources.Count == 1)
-        {
-            sources[0].m_outputNodes.AddRange(effects.Cast<BaseNode>());
-            return;
-        }
-        var go = new GameObject(name + "_AND");
-        go.transform.SetParent(parent, false);
-        var and = go.AddComponent<BranchNode>();
-        and.m_outputNodes = new List<BaseNode>(effects.Cast<BaseNode>());
-        foreach (var s in sources) s.m_outputNodes.Add(and);
+        var b = new GameObject("Blocker");
+        b.transform.SetParent(parent, false);
+        b.layer = LayerMask.NameToLayer("NavObject");
+        b.transform.position = pos;
+        b.transform.rotation = Quaternion.LookRotation(dir);
+        var ob = b.AddComponent<NavMeshObstacle>();
+        ob.shape = NavMeshObstacleShape.Box;
+        ob.size = size;
+        ob.carving = true; ob.carveOnlyStationary = false;
+        return ob;
     }
 
-    static void BuildLink(LevelLayout L, int li, Kit kit, Transform play, GameObject bridge, List<List<GameObject>> roomEnemies)
+    // A barrier across a bridge (it sinks into the ground when opened).
+    static FBGate MakeGate(Kit kit, Transform parent, Vector3 pos, Vector3 dir, float width, string name, bool startOpen)
+    {
+        var holder = new GameObject(name);
+        holder.transform.SetParent(parent, false);
+        holder.transform.position = pos;
+        var model = Gate(kit, holder.transform, pos, dir, width, "largeGate");
+        var fg = holder.AddComponent<FBGate>();
+        fg.kind = 0; fg.visual = model; fg.startOpen = startOpen;
+        fg.blocker = Blocker(holder.transform, pos, dir, new Vector3(width + 2f, 2f, 1.2f));
+        return fg;
+    }
+
+    // A bridge that doesn't exist until opened; a nav blocker covers the gap in the meantime.
+    static FBGate MakeBridgeGate(LevelLayout L, Link lk, Transform parent, GameObject bridge)
+    {
+        Vector3 a = RoomCenter(L.rooms[lk.a]), b = RoomCenter(L.rooms[lk.b]);
+        var dir = Flat(b - a);
+        var s0 = a + dir * (EdgeDist(L.rooms[lk.a], dir) + Rim);
+        var s1 = b - dir * (EdgeDist(L.rooms[lk.b], -dir) + Rim);
+        var holder = new GameObject("BridgeGate");
+        holder.transform.SetParent(parent, false);
+        holder.transform.position = (s0 + s1) * 0.5f;
+        var fg = holder.AddComponent<FBGate>();
+        fg.kind = 1; fg.visual = bridge;
+        fg.blocker = Blocker(holder.transform, (s0 + s1) * 0.5f, dir, new Vector3(lk.width + 2f, 2f, Mathf.Max(1.5f, (s1 - s0).magnitude * 0.8f)));
+        return fg;
+    }
+
+    static FBPlate MakePlate(Kit kit, Transform parent, Vector3 pos, float holdTime)
+    {
+        var go = Spawn(kit.plate, parent, pos, 0f);
+        go.name = "PressurePlate_Gen";
+        var sw = go.GetComponentInChildren<SwitchNode>(true);
+        foreach (var extra in go.GetComponentsInChildren<SwitchNode>(true))
+            if (extra != sw) UnityEngine.Object.DestroyImmediate(extra.gameObject);
+        var old = go.GetComponentInChildren<FBPlate>(true);
+        Transform tile = sw != null ? sw.transform : old != null ? old.transform : go.transform;
+        if (old != null) UnityEngine.Object.DestroyImmediate(old);
+        // Some plate models have their trigger offset from the root: put the tile itself on the spot.
+        var off = pos - tile.position; off.y = 0f;
+        go.transform.position += off;
+        foreach (var n in go.GetComponentsInChildren<BaseNode>(true)) UnityEngine.Object.DestroyImmediate(n);
+        var fp = tile.gameObject.AddComponent<FBPlate>();
+        fp.holdTime = holdTime;
+        return fp;
+    }
+
+    static GameObject MakeCrystal(Kit kit, Transform parent, Vector3 pos)
+    {
+        var src = kit.boulder ?? kit.chest;
+        var c = Spawn(src, parent, pos, R(0, 360));
+        c.name = "Crystal";
+        var bo = c.GetComponent<BreakableObject>();
+        if (bo) { bo.LocName = "Crystal"; bo.Rewards = new List<RewardDropInstance>(); }
+        Tint(c, CrystalTint);
+        return c;
+    }
+
+    static GameObject MakePickup(Transform parent, Vector3 pos, string text)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/GameObject/Secret1.prefab");
+        var inst = UnityEngine.Object.Instantiate(prefab);
+        var unc = inst.transform.Find("Uncollected") ?? inst.transform;
+        unc.SetParent(parent, false);
+        if (unc != inst.transform) UnityEngine.Object.DestroyImmediate(inst);
+        var go = unc.gameObject;
+        go.name = "QuestItem";
+        go.SetActive(true);
+        go.transform.position = pos;
+        go.transform.localScale = Vector3.one * 1.1f;
+        foreach (var mb in go.GetComponentsInChildren<MonoBehaviour>(true)) UnityEngine.Object.DestroyImmediate(mb);
+        foreach (var col in go.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(col);
+        Tint(go, ItemTint);
+        go.AddComponent<FBPickup>().pickupText = text;
+        return go;
+    }
+
+    static readonly Dictionary<string, Material> tintCache = new Dictionary<string, Material>();
+    static void Tint(GameObject go, Color c)
+    {
+        foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+            r.sharedMaterials = r.sharedMaterials.Select(m =>
+            {
+                if (m == null || !m.HasProperty("_Color")) return m;
+                string key = m.GetInstanceID() + "_" + c;
+                if (!tintCache.TryGetValue(key, out var t) || t == null)
+                {
+                    t = new Material(m) { name = m.name + "_quest" };
+                    t.SetColor("_Color", c);
+                    tintCache[key] = t;
+                }
+                return t;
+            }).ToArray();
+    }
+
+    static void BuildLink(LevelLayout L, int li, Kit kit, Transform play, GameObject bridge, Dictionary<string, FBGate> gates)
     {
         var lk = L.links[li];
-        string gate = lk.gate ?? "";
-        var tokens = gate.Split(new[] { '+' }, StringSplitOptions.RemoveEmptyEntries).ToList();
-        if (tokens.Count == 0 && lk.hidden == 0) return;
-        var holder = new GameObject("Link_" + li + "_" + gate.Replace('+', '_')).transform;
+        string g = lk.gate ?? "";
+        if (g == "") return;
+        var holder = new GameObject("Link_" + (lk.name ?? li.ToString()).Replace('>', '_') + "_" + g).transform;
         holder.SetParent(play, false);
         Vector3 a = RoomCenter(L.rooms[lk.a]), b = RoomCenter(L.rooms[lk.b]);
         var dir = Flat(b - a);
-        bool timed = tokens.Contains("timed");
-        bool once = !timed;
+        FBGate gate = lk.hidden != 0 ? MakeBridgeGate(L, lk, holder, bridge)
+                                     : MakeGate(kit, holder, a + dir * (EdgeDist(L.rooms[lk.a], dir) + Rim + 1.2f), dir, lk.width, "Gate", false);
+        gates[lk.name] = gate;
 
-        // Points for plates / targets, in order. Missing points are placed around room a's centre.
-        var pts = new Queue<Vector3>();
-        if (lk.pts != null) for (int k = 0; k + 1 < lk.pts.Length; k += 2) pts.Enqueue(new Vector3(lk.pts[k], 0, lk.pts[k + 1]));
-        Func<Vector3> nextPt = () => pts.Count > 0 ? pts.Dequeue() : a + Quaternion.Euler(0, R(-60, 60), 0) * dir * 3.5f;
-
-        var sources = new List<BaseNode>();
-        foreach (var tok in tokens)
+        var pts = new List<Vector3>();
+        if (lk.pts != null) for (int k = 0; k + 1 < lk.pts.Length; k += 2) pts.Add(new Vector3(lk.pts[k], 0, lk.pts[k + 1]));
+        if (pts.Count == 0) pts.Add(a + dir * 3.5f);
+        switch (g)
         {
-            switch (tok)
+            case "plate":
+            case "hidden":
+            case "timed":
             {
-                case "plate":
-                case "timed":
-                    sources.Add(Plate(kit, holder, nextPt(), "Plate", tok == "timed", lk.time > 0 ? lk.time : 6f, false));
-                    break;
-                case "hidden":
-                {
-                    var p = nextPt();
-                    sources.Add(Plate(kit, holder, p, "HiddenPlate", false, 0, false));
-                    if (kit.grass) Spawn(kit.grass, holder, p, R(0, 360));
-                    break;
-                }
-                case "lure":
-                    sources.Add(Plate(kit, holder, nextPt(), "LurePlate", false, 0, true));
-                    break;
-                case "targets":
-                {
-                    var tgts = new List<BaseNode>();
-                    while (pts.Count > 0)
-                    {
-                        var t = Spawn(kit.target, holder, pts.Dequeue(), R(0, 360));
-                        t.name = "Target";
-                        var cc = t.GetComponent<CombatController>();
-                        if (cc) cc.MaxHealth = 1e6f;
-                        foreach (var obs in t.GetComponentsInChildren<NavMeshObstacle>(true)) obs.carving = true;
-                        tgts.Add(Cond(holder, "TargetHit", ConditionNode.ConditionType.OBJECTS_TAKE_DAMAGE, new List<GameObject> { t }, lk.time > 0 ? lk.time : 6f));
-                    }
-                    sources.AddRange(tgts);
-                    break;
-                }
-                case "clear":
-                    if (roomEnemies[lk.a].Count > 0)
-                        sources.Add(Cond(holder, "RoomClear", ConditionNode.ConditionType.ARE_OBJECTS_DEAD, roomEnemies[lk.a], 0));
-                    break;
-                case "rooms":
-                    foreach (int ri in lk.rooms ?? new int[0])
-                        if (roomEnemies[ri].Count > 0)
-                            sources.Add(Cond(holder, "RoomClear_" + ri, ConditionNode.ConditionType.ARE_OBJECTS_DEAD, roomEnemies[ri], 0));
-                    break;
+                var p = MakePlate(kit, holder, pts[0], g == "timed" ? (lk.time > 0 ? lk.time : 7f) : 0f);
+                p.gates = new[] { gate };
+                if (g == "hidden" && kit.grass) Spawn(kit.grass, holder, pts[0], R(0, 360));
+                break;
             }
-        }
-
-        var effects = new List<ActionNode>();
-        if (lk.hidden != 0)
-        {
-            // The bridge only exists once the puzzle is solved; until then a nav blocker stops anyone crossing.
-            // Block the open span between the two islands (never inside either island).
-            var s0 = a + dir * (EdgeDist(L.rooms[lk.a], dir) + Rim);
-            var s1 = b - dir * (EdgeDist(L.rooms[lk.b], -dir) + Rim);
-            var blocker = new GameObject("BridgeBlocker");
-            blocker.transform.SetParent(holder, false);
-            blocker.layer = LayerMask.NameToLayer("NavObject");
-            blocker.transform.position = (s0 + s1) * 0.5f;
-            blocker.transform.rotation = Quaternion.LookRotation(dir);
-            var ob = blocker.AddComponent<NavMeshObstacle>();
-            ob.shape = NavMeshObstacleShape.Box;
-            ob.size = new Vector3(lk.width + 2f, 2f, Mathf.Max(1.5f, (s1 - s0).magnitude * 0.8f));
-            ob.carving = true; ob.carveOnlyStationary = false;
-            bridge.SetActive(false);
-            effects.Add(Act(holder, "ShowBridge", ActionNode.ActionType.SetActive, bridge, once));
-            effects.Add(Act(holder, "Unblock", ActionNode.ActionType.SetInActive, blocker, once));
-        }
-        else
-        {
-            // Gate where the bridge leaves room a.
-            var gp = a + dir * (EdgeDist(L.rooms[lk.a], dir) + Rim + 1.2f);
-            var g = Gate(kit, holder, gp, dir, lk.width, "Gate");
-            var marker = new GameObject("GateOpenPos");
-            marker.transform.SetParent(holder, false);
-            marker.transform.position = gp + Vector3.down * 6f;
-            var mv = Act(holder, "OpenGate", ActionNode.ActionType.Move, g, once);
-            mv.m_endPoint = marker; mv.m_moveTime = 1.1f;
-            effects.Add(mv);
-            if (once)
+            case "crystals":
             {
-                var hide = Act(holder, "HideGate", ActionNode.ActionType.SetInActive, g, true);
-                hide.m_actionDelay = 1.3f;
-                effects.Add(hide);
+                var lockGo = new GameObject("CrystalLock");
+                lockGo.transform.SetParent(holder, false);
+                var lck = lockGo.AddComponent<FBLock>();
+                lck.targets = pts.Select(p => MakeCrystal(kit, holder, p)).ToArray();
+                lck.gates = new[] { gate };
+                lck.doneText = lk.hidden != 0 ? "A secret bridge appeared!" : "A secret gate opened!";
+                break;
             }
+            case "quest":
+                break;
+            default:
+                Debug.LogWarning("[FBLevelGen] " + L.id + ": unknown gate " + g);
+                break;
         }
-        if (sources.Count == 0)
-        {
-            Debug.LogWarning("[FBLevelGen] " + L.id + " link " + li + " has no requirement; opened from the start");
-            foreach (var e in effects) UnityEngine.Object.DestroyImmediate(e.gameObject);
-            if (lk.hidden != 0) bridge.SetActive(true);
-            foreach (Transform t in holder) if (t.name == "Gate" || t.name == "BridgeBlocker") UnityEngine.Object.DestroyImmediate(t.gameObject);
-            return;
-        }
-        WireRequirements(holder, "Link_" + li, sources, effects);
     }
 
-    // Arena lock: walking in slams gates on every bridge of the room until it's cleared (or 40 s pass, so
-    // an enemy stranded outside can never soft-lock the level).
-    static void LockIn(LevelLayout L, int i, List<GameObject> enemies, Kit kit, Transform play)
+    // ---------------------------------------------------------------- quest
+    static DialogueScriptableObject Beat(LevelLayout L, string key)
     {
-        if (enemies.Count == 0) return;
-        var rm = L.rooms[i];
-        var holder = new GameObject("ArenaLock_" + rm.name).transform;
-        holder.SetParent(play, false);
-        var trig = new GameObject("ArenaTrigger");
-        trig.transform.SetParent(holder, false);
-        trig.transform.position = RoomCenter(rm);
-        var box = trig.AddComponent<BoxCollider>();
-        box.isTrigger = true;
-        float inner = rm.disc != 0 ? rm.w * 0.6f : rm.w - 5f;
-        box.size = new Vector3(Mathf.Max(2f, inner), 3f, Mathf.Max(2f, rm.disc != 0 ? rm.w * 0.6f : rm.d - 5f));
-        box.center = new Vector3(0, 1.5f, 0);
-        var sw = trig.AddComponent<SwitchNode>();
-        sw.m_outputNodes = new List<BaseNode>();
-        sw.m_filter = new List<GameConsts.ObjectTag> { GameConsts.ObjectTag.PLAYER };
+        if (string.IsNullOrEmpty(key)) return null;
+        string path = ModRoot + "/" + L.id + "/Dialogue/ST_" + L.id + "_B_" + key + ".asset";
+        var d = AssetDatabase.LoadAssetAtPath<DialogueScriptableObject>(path);
+        if (d == null) Debug.LogWarning("[FBLevelGen] " + L.id + ": missing dialogue " + path);
+        return d;
+    }
 
-        var bars = new GameObject("Barriers");
-        bars.transform.SetParent(holder, false);
-        foreach (var lk in L.links)
+    static void BuildQuest(LevelLayout L, Kit kit, Transform play, List<RoomPlay> rooms, Dictionary<string, FBGate> gates,
+                           List<GameObject> npcs, QuestEndTFG tfg)
+    {
+        var steps = L.steps ?? new QStep[0];
+        var go = new GameObject("Quest_Gen");
+        go.transform.SetParent(play, false);
+        var q = go.AddComponent<FBQuest>();
+        q.questName = L.questName;
+        q.intro = Beat(L, L.intro);
+        q.tfg = tfg;
+        var outSteps = new List<FBQuest.Step>();
+        for (int k = 0; k < steps.Length; k++)
         {
-            if (lk.a != i && lk.b != i) continue;
-            var me = RoomCenter(rm);
-            var other = RoomCenter(L.rooms[lk.a == i ? lk.b : lk.a]);
-            var dir = Flat(other - me);
-            Gate(kit, bars.transform, me + dir * (EdgeDist(rm, dir) + Rim * 0.5f + 0.4f), dir, lk.width, "ArenaGate");
+            var s = steps[k];
+            var st = new FBQuest.Step
+            {
+                text = s.text, kind = s.kind, radius = s.radius > 0 ? s.radius : 3f, doneText = s.done,
+                dialogue = Beat(L, s.dlg),
+                opens = (s.opens ?? new string[0]).Select(n => gates.TryGetValue(n, out var gt) ? gt : null).Where(gt => gt != null).ToArray(),
+            };
+            var holder = new GameObject("Step" + (k + 1) + "_" + (FBQuest.Kind)s.kind).transform;
+            holder.SetParent(go.transform, false);
+            var pts = new List<Vector3>();
+            if (s.pts != null) for (int i = 0; i + 1 < s.pts.Length; i += 2) pts.Add(new Vector3(s.pts[i], 0, s.pts[i + 1]));
+            var targets = new List<GameObject>();
+            bool revealLater = false;
+            switch ((FBQuest.Kind)s.kind)
+            {
+                case FBQuest.Kind.Reach:
+                {
+                    int r = RoomTargets(L, s.target).DefaultIfEmpty(-1).First();
+                    if (r >= 0)
+                    {
+                        var rm = L.rooms[r];
+                        st.point = RoomCenter(rm);
+                        if (s.radius <= 0) st.radius = Mathf.Max(3f, (rm.disc != 0 ? rm.w : Mathf.Min(rm.w, rm.d)) * 0.3f);
+                    }
+                    else if (pts.Count > 0) st.point = pts[0];
+                    break;
+                }
+                case FBQuest.Kind.Kill:
+                    foreach (var t in (s.target ?? "").Split(','))
+                    {
+                        if (t.StartsWith("room:"))
+                            foreach (int r in RoomTargets(L, t)) targets.AddRange(rooms[r].enemies);
+                        else if (t.StartsWith("boss:"))
+                        {
+                            string id = t.Substring(5);
+                            targets.AddRange(rooms.SelectMany(rp => rp.enemies).Where(e => LocId(e) == id || id.EndsWith("/" + LocId(e))));
+                        }
+                    }
+                    break;
+                case FBQuest.Kind.Plates:
+                    foreach (var p in pts) targets.Add(MakePlate(kit, holder, p, 0f).gameObject);
+                    revealLater = true;
+                    break;
+                case FBQuest.Kind.Pickups:
+                    foreach (var p in pts) targets.Add(MakePickup(holder, p, PickupText(s.text)));
+                    revealLater = true;
+                    break;
+                case FBQuest.Kind.Break:
+                    foreach (var p in pts) targets.Add(MakeCrystal(kit, holder, p));
+                    revealLater = true;
+                    break;
+                case FBQuest.Kind.Arena:
+                    foreach (int r in RoomTargets(L, s.target))
+                        if (rooms[r].arena != null) targets.Add(rooms[r].arena.gameObject);
+                    break;
+                case FBQuest.Kind.Talk:
+                    if ((s.target ?? "").StartsWith("npc:") && int.TryParse(s.target.Substring(4), out int ni) && ni < npcs.Count)
+                        targets.Add(npcs[ni]);
+                    break;
+            }
+            if (targets.Count == 0 && s.kind != (int)FBQuest.Kind.Reach)
+                Debug.LogWarning("[FBLevelGen] " + L.id + " objective " + (k + 1) + " has no targets: " + s.text);
+            st.targets = targets.ToArray();
+            // Items for later objectives appear when the objective before them is done.
+            if (revealLater && k > 0)
+                outSteps[k - 1].reveal = outSteps[k - 1].reveal.Concat(targets.Select(t => PlateRootOrSelf(t))).ToArray();
+            outSteps.Add(st);
         }
-        bars.SetActive(false);
-        var close = Act(holder, "CloseArena", ActionNode.ActionType.SetActive, bars, true);
-        var safety = Act(holder, "ArenaTimeout", ActionNode.ActionType.Destroy, bars, true);
-        safety.m_actionDelay = 40f;
-        sw.m_outputNodes.Add(close);
-        sw.m_outputNodes.Add(safety);
-        var cond = Cond(holder, "ArenaClear", ConditionNode.ConditionType.ARE_OBJECTS_DEAD, enemies, 0);
-        cond.m_outputNodes.Add(Act(holder, "OpenArena", ActionNode.ActionType.Destroy, bars, true));
+        q.steps = outSteps.ToArray();
+    }
+
+    static GameObject PlateRootOrSelf(GameObject t)
+    {
+        // A plate's FBPlate sits on its tile; reveal the whole plate model.
+        for (var tr = t.transform; tr != null; tr = tr.parent) if (tr.name == "PressurePlate_Gen") return tr.gameObject;
+        return t;
+    }
+
+    static string PickupText(string objective)
+    {
+        string t = objective.ToLowerInvariant();
+        foreach (var w in new[] { "moon rock", "heat crystal", "fire stone", "gold bag", "core", "badge", "donut", "shard", "cheese", "drive" })
+            if (t.Contains(w)) return "Got the " + w + "!";
+        return "Got it!";
+    }
+
+    // ---------------------------------------------------------------- enemy moves
+    static Dictionary<string, GameObject> MakeTemplates(LevelLayout L, Kit kit, Transform play)
+    {
+        var map = new Dictionary<string, GameObject>();
+        var abilities = L.abilities ?? new AbilitySpec[0];
+        var root = new GameObject("_SpawnTemplates");
+        root.transform.SetParent(play, false);
+        foreach (var ab in abilities)
+        {
+            if (string.IsNullOrEmpty(ab.template) || map.ContainsKey(ab.template)) continue;
+            if (!kit.enemies.TryGetValue(ab.template, out var src)) { Debug.LogWarning("[FBLevelGen] " + L.id + ": no template " + ab.template); continue; }
+            var t = Spawn(src, root.transform, new Vector3(0, -50, 0), 0f);
+            Scale(L, t);
+            map[ab.template] = t;
+        }
+        root.SetActive(false);
+        return map;
+    }
+
+    static void AddAbilities(LevelLayout L, Transform play, Dictionary<string, GameObject> templates)
+    {
+        var abilities = L.abilities ?? new AbilitySpec[0];
+        if (abilities.Length == 0) return;
+        foreach (var ec in play.GetComponentsInChildren<EnemyController>(true))
+        {
+            string id = LocId(ec.gameObject);
+            foreach (var ab in abilities)
+            {
+                if (ab.enemy != id && !ab.enemy.EndsWith("/" + id)) continue;
+                var f = ec.gameObject.AddComponent<FBAbility>();
+                f.kind = (FBAbility.Kind)ab.kind;
+                f.cooldown = ab.cooldown; f.range = ab.range; f.damage = ab.damage; f.radius = ab.radius; f.count = ab.count;
+                f.shout = ab.shout;
+                if (f.kind == FBAbility.Kind.Split) f.template = ec.gameObject.transform.parent != null && ec.transform.parent.name == "_SpawnTemplates" ? null : SplitTemplate(ec, play);
+                else if (!string.IsNullOrEmpty(ab.template)) templates.TryGetValue(ab.template, out f.template);
+            }
+        }
+    }
+
+    // Split copies come from one shared inactive copy of the enemy (without its own Split move).
+    static readonly Dictionary<string, GameObject> splitTemplates = new Dictionary<string, GameObject>();
+    static GameObject SplitTemplate(EnemyController ec, Transform play)
+    {
+        string key = play.GetInstanceID() + "_" + LocId(ec.gameObject);
+        if (splitTemplates.TryGetValue(key, out var t) && t != null) return t;
+        var root = play.Find("_SpawnTemplates");
+        bool was = root.gameObject.activeSelf;
+        t = UnityEngine.Object.Instantiate(ec.gameObject, root);
+        t.name = ec.gameObject.name;
+        t.transform.position = new Vector3(0, -50, 0);
+        foreach (var ab in t.GetComponents<FBAbility>()) UnityEngine.Object.DestroyImmediate(ab);
+        splitTemplates[key] = t;
+        return t;
+    }
+
+    static void MakeFxBank(Transform play)
+    {
+        var go = new GameObject("FxBank");
+        go.transform.SetParent(play, false);
+        var fb = go.AddComponent<FBFxBank>();
+        Func<string, GameObject> load = n =>
+        {
+            var g = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/GameObject/" + n + ".prefab");
+            if (g == null) Debug.LogWarning("[FBLevelGen] missing fx " + n);
+            return g;
+        };
+        fb.slam = load("vfx_maplebarSlam");
+        fb.smash = load("vfx_hit_DonutSmash");
+        fb.bigSmash = load("vfx_hit_DonutSmashBoss");
+        fb.poof = load("VFX_Airpoof");
+        fb.fire = load("vfx_enemyOnFire");
+        fb.jelly = load("JellySplat");
     }
 
     static void PlaceThing(Thing t, Kit kit, Transform play)
@@ -393,7 +571,6 @@ public static partial class FBLevelGen
             case "rare": src = kit.rare ?? kit.chest; break;
             case "grass": src = kit.grass; break;
             case "boulder": src = kit.boulder ?? kit.grass; break;
-            case "pole": src = kit.target; break;
             case "decor": src = kit.decorTall.Count > 0 ? kit.decorTall[rng.Next(kit.decorTall.Count)] : null; break;
             default: return;
         }

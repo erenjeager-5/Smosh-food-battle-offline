@@ -17,7 +17,7 @@ using UnityEngine.SceneManagement;
 // never touches existing progress.
 public static class FBModLoader
 {
-    public const int LoaderVersion = 1;
+    public const int LoaderVersion = 2;   // 2: quests and enemy moves (game 2.1.2)
 
     [Serializable] public class Manifest { public string id, name, version, description; public int loaderVersion; public World[] worlds; public ModString[] strings; }
     [Serializable] public class ModString { public string id, text; }
@@ -45,6 +45,32 @@ public static class FBModLoader
     {
         SceneManager.sceneLoaded += (scene, mode) => OnSceneLoaded(scene.name);
         FBModMenu.Create();
+        if (DebugFlag("fb_runall")) FBModMenu.Run(RunAll());
+    }
+
+    // Test tour (files/mods/fb_runall + fb_autoplay): plays every mod level to its results screen, one after another.
+    static System.Collections.IEnumerator RunAll()
+    {
+        while (SceneManager.GetActiveScene().name != "village") yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(5f);
+        foreach (var mod in Mods)
+            foreach (var w in mod.manifest.worlds)
+                foreach (var l in w.levels)
+                {
+                    Debug.Log("[FBTour] start " + l.id);
+                    float t0 = Time.realtimeSinceStartup;
+                    if (!StartLevel(mod, l)) { Debug.Log("[FBTour] FAIL load " + l.id); continue; }
+                    bool won = false;
+                    while (!won && Time.realtimeSinceStartup - t0 < 420f)
+                    {
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        won = SceneManager.GetActiveScene().name == l.scene && ScreenManager.Instance != null
+                            && ScreenManager.Instance.GetTopScreen() is LevelResultsScreen;
+                    }
+                    Debug.Log("[FBTour] " + (won && IsCompleted(mod, l) ? "PASS " : "FAIL ") + l.id + " " + Mathf.RoundToInt(Time.realtimeSinceStartup - t0) + "s");
+                    yield return new WaitForSecondsRealtime(3f);
+                }
+        Debug.Log("[FBTour] done");
     }
 
     public static List<InstalledMod> Mods
@@ -68,7 +94,7 @@ public static class FBModLoader
 
     public static bool IsUnlocked(InstalledMod mod, Level level)
     {
-        if (string.IsNullOrEmpty(level.requires)) return true;
+        if (string.IsNullOrEmpty(level.requires) || DebugFlag("fb_unlockall")) return true;
         foreach (var w in mod.manifest.worlds)
             foreach (var l in w.levels)
                 if (l.id == level.requires) return IsCompleted(mod, l);
@@ -77,8 +103,16 @@ public static class FBModLoader
 
     // ---------------------------------------------------------------- discovery
 
+    // Test switches: only active if the file exists in files/mods/ (put there over USB with adb).
+    public static bool DebugFlag(string name)
+    {
+        try { return File.Exists(Path.Combine(Path.Combine(Application.persistentDataPath, "mods"), name)); }
+        catch { return false; }
+    }
+
     public static void Scan()
     {
+        FBQuest.Autoplay = DebugFlag("fb_autoplay");
         mods = new List<InstalledMod>();
         LastError = null;
         foreach (string apk in FindModFiles())

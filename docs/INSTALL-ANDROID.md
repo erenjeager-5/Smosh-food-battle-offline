@@ -42,14 +42,10 @@
   apps, or closing it). If it ever crashes mid-level, you only lose that level.
 - ⚠️ **Uninstalling the app or using "Clear storage" deletes your save.**
 
-### Backing up your save (optional, needs a PC)
+### Backing up or moving your save
 
-On Android 6 and newer the save is stored in the app's private storage. If you
-have `adb` set up, you can back up the shared copy (when present) with:
-
-```bash
-adb pull /sdcard/Android/data/com.smosh.foodbattle/files/PlayerData.dat
-```
+Tap **Save → Export** in the village (2.1.2+). See [SAVE-TRANSFER.md](SAVE-TRANSFER.md),
+which also covers saves from 1.x.
 
 ## Updating to a newer patched build
 

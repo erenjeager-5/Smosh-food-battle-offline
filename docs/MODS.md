@@ -7,14 +7,9 @@ the mod at the start or after finishing all six acts.
 
 ## Installing a mod
 
-1. Install (or update to) **Food Battle Offline 2.1.1 or newer** (Space & Time 2.0 needs it). 2.1.1 installs over
-   2.0 and keeps your save.
-2. Install the mod APK, for example `FoodBattle_Mod_SpaceTime.apk`, the same way
-   you installed the game. It has no icon of its own, because it is only a data pack.
-3. Open the game. A **Portal** button appears on the village screen, under the
-   settings button.
-4. Tap **Portal** to see each mod's worlds and levels. Levels unlock in order. Finished
-   levels show **Completed**.
+1. Install **Food Battle 2.1.2** or newer. It installs over any other 2.x and keeps your save.
+2. Install the mod, `FoodBattle_Mod_SpaceTime.apk`, the same way. It has no icon of its own.
+3. Open the game and tap **Portal** on the village screen. Levels unlock in order.
 
 To remove a mod, uninstall it like any app (it's listed as *Food Battle mod: …*).
 Your save isn't affected.
@@ -25,50 +20,63 @@ loads mods from there too.
 
 ## Space & Time (official example mod)
 
-Requested by players: two new worlds with 11 levels in total. **Version 2.0 of the mod**
-(needs game **2.1.1**) rebuilds every level from scratch. None of them reuse a base-game
-map. Each one is a new set of floating islands joined by bridges, and each has its own
-puzzle idea built from the game's switches, gates and triggers:
+Requested by players: two new worlds with 11 levels in total, all on brand-new maps.
+**Version 2.1 of the mod** (needs game **2.1.2**) turns every level into a proper quest:
 
-| Puzzle piece | How it works |
+- **Objectives** on screen, with progress counts, wave counters and survival timers.
+- **An arrow** that leads you to the next objective, around walls and over bridges.
+- **Story scenes** with Tickputt and Ultimate Fat Guy as the quest moves along.
+- **Tickputt's portal** opens at the end once every objective is done.
+
+### New enemy moves
+
+Attacks show a red warning on the ground first, so you can dodge them.
+
+| Move | What it does |
 |---|---|
-| Pressure plate | Stand on it to open a gate or beam in a missing bridge |
-| Timed plate | The gate only stays open for a few seconds, so run |
-| Hidden switch | Buried under moss, ferns or hedges: cut the plants to find it |
-| **Lure plate** (red) | Only an **enemy** can press it. Lead one onto it |
-| Crystal / target strike | Hit every target within a few seconds of each other |
-| Arena lock | The gates slam shut until every enemy, and every wave, is beaten |
-| Multi-lock | Several of the above at once (for example, a lured enemy **and** you on the other plate) |
+| Dash | Charges in a straight line |
+| Leap | Jumps onto where you're standing |
+| Meteors | Calls down several impacts around you |
+| Shockwave | Slams the ground all around itself |
+| Blink | Teleports behind you |
+| Lasso | Ropes you in and holds you |
+| Beam | Fires a long laser |
+| Summon | Calls in minions |
+| Split | Breaks into smaller copies when beaten |
+| Explode | Blows up when beaten |
+| Shield | Blocks most damage for a few seconds |
+| Slime | Leaves sticky puddles |
+| Rewind | Turns back time once to heal |
 
 ### Galactic Grub (space)
 
-| Level | The idea |
+| Level | The quest |
 |---|---|
-| Moon Cheese Crater | **Moon bridges.** The craters aren't connected until you find the switches that beam the bridges in. One is hidden under moon moss, and one needs two switches. |
-| Meatball Mars | **Airlock races.** Timed gates that slam shut again, each faster than the last, then a dust-bowl ambush that locks you in for two waves. |
-| Comet Freeze | **Lure the comets.** An ice maze, then switches only an enemy can press. The last gate needs a lured donut *and* you on the other plate. |
-| Nebula Noodles | **Crystal strike.** Hit every glowing pylon within seconds, clear both side nebulas, then survive the core's two waves. |
-| The Big Cheese | **Satellite gauntlet.** Three satellites, each opened a different way, must all be cleared before the bridge to the crater appears. Then the **Alien Jelly Queen** (summons, shockwave) and **The Big Cheese** (jump smash, charge). |
+| Moon Cheese Crater | Beam in a moon bridge, clear the Alien Jelly, collect moon rocks, survive an ambush and rescue Ian's Mom |
+| Meatball Mars | Race through an airlock, hold the Dust Bowl, smash the meteor rocks and beat the Comet Donuts |
+| Comet Freeze | Find heat crystals in an ice maze, survive the frozen lagoon for 40 seconds, then thaw the comet |
+| Nebula Noodles | Smash the power crystals, hold the reactor core and grab the Nebula Core |
+| The Big Cheese | Realign three satellite dishes, then fight the **Jelly Queen** and **The Big Cheese** |
 
-Every space level has a starfield, planets (including a frosted donut planet) and
-**low gravity**: you float slightly above the ground, and hit sparks and debris
-drift down slowly.
+Space levels have a starfield, planets and **low gravity**.
 
 ### Donut Time Warp (time travel)
 
-| Level | The idea | Boss |
+| Level | The quest | Boss |
 |---|---|---|
-| Stone Age | **Boulder maze.** Three switches hidden under giant ferns in the maze's dead ends open the pit. | **Rock Donut**: slow, armoured, very tough, with jump smash and shockwave |
-| Ancient Egypt | **Four seals.** Each corner tomb locks you in with mummies, and a seal plate waits inside each one. Press all four to raise the bridge. | **Pharaoh Pyramid Donut**: summons minions, shockwave |
-| Medieval | **Castle siege.** Strike the winch to drop the drawbridge, storm the courtyard, take both towers, then sprint through the portcullis before it drops. | **Sir Sprinkles, Knight Donut**: charges, sprinkle shield (takes half damage) |
-| Wild West | **Showdown town.** Ring the saloon bell, lasso a bandit onto the bank's plate, then outrun the canyon gate. | **Cowboy Donut**: shoots from range, charges |
-| Future | **Laser grid.** Laser-fence halls, server rooms opened by a timed switch and a lured droid, a three-pylon strike and a three-wave reactor. | **Cyber Donut 3000**: lasers, shockwave, summons droids |
-| **Finale: Donuts of All Time** | **The hardest level in the game.** Five era islands around a rift hub, each sealed by a different puzzle and guarded by two waves of that era's elite donuts. Beat all five, then a 5-second dash opens the Time Rift: **seven bosses from both worlds** across three waves, with the arena locked. | All of them, at once |
+| Stone Age | Find the fire stones hidden in the maze and hunt the Mammoth Berry | **Rock Donut** |
+| Ancient Egypt | Clear the temple, break into each tomb and press its seal | **Pharaoh** |
+| Medieval | Smash the drawbridge winch, storm the courtyard, take both towers | **Sir Sprinkles** |
+| Wild West | Win a street brawl, recover the stolen gold, survive the canyon ambush | **Cowboy Donut** |
+| Future | Shut down the laser grid, wreck the server cores, survive the meltdown | **Cyber Donut 3000** |
+| **Finale: Donuts of All Time** | Smash the time anchor in all five eras, then enter the rift | **All seven, at once** |
 
-Difficulty climbs through the arc: enemies get stronger level by level, and the
-finale runs at the game's maximum enemy level plus **+80% health and +50% damage**.
-Every level has two hidden stars on optional islands, and every level has its own
-colour theme, recoloured enemies and new dialogue.
+**The finale is meant to be brutal.** Enemies have +160% health and +110% damage,
+and use their moves far more often than anywhere else. Every era island locks you in
+for three waves. The rift has **five waves**, and the last one is all seven bosses
+together. Each boss can rewind time once to heal.
+
+Every level also has two hidden stars on optional islands.
 
 ## How it works
 
@@ -84,11 +92,9 @@ colour theme, recoloured enemies and new dialogue.
   don't count towards unlocking the base game's acts.
 - **Levels** are scenes built with the same Unity project as the game, so they reuse
   the game's player, combat, enemies and HUD. Each level can set a gravity scale.
-- **Puzzles need no new code.** Plates, gates, waves and arena locks are wired from
-  the game's own level scripts (`SwitchNode`, `ConditionNode`, `ActionNode`,
-  `BranchNode`). Bosses get new move sets by turning on attacks the game's boss AI
-  already has (charge, ranged, jump smash, shockwave, summon), with new health,
-  damage, speed and armour values.
+- **Quests and enemy moves** come from scripts inside the game (`FBQuest`, `FBArena`,
+  `FBAbility` and friends, from 2.1.2). A mod only holds data that uses them, which is
+  why this mod needs 2.1.2.
 - `mod.json` lists the worlds and levels (name, scene, bundle, which level unlocks it,
   gravity) plus text strings for enemy names and dialogue.
 
@@ -107,7 +113,7 @@ steps.
 | `tools/space_art.py` | Generates the starfield and planet textures |
 | `editor/FBModBuilder.cs` | Unity editor script: runs the level generator, adds the space / time-rift backdrop and builds the AssetBundles |
 | `tools/pack_mod.py` | Packs `mod.json` and the bundles into a signed add-on APK |
-| `loader/` | The loader and Portal menu included in the game from 2.1 |
+| `loader/` | The loader, Portal menu, quest system and enemy moves included in the game |
 
 A mod must be built with the **same Unity version (6000.0.85f2)** as the game.
 To update an installed mod, it must also be signed with the **same key**.
