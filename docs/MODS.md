@@ -1,27 +1,30 @@
-# Mods (add-on levels)
+# Mods and the Space & Time levels
 
-From **2.1.0**, Food Battle Offline can load **mods**: extra worlds and levels that
-install as a separate small app next to the game. A mod only **adds** content.
-Your save, coins, items and story progress stay as they are, whether you install
-the mod at the start or after finishing all six acts.
+**From 2.2.0, Space & Time is built into the game.** Open the game and tap **Portal** in the
+village. Levels unlock in order, and there's nothing else to install.
 
-## Installing a mod
+The levels only **add** content. Your save, coins, items and story progress stay as they are.
 
-1. Install **Food Battle 2.2.0** or newer. It installs over any other 2.x and keeps your save.
-2. Install the mod, `FoodBattle_Mod_SpaceTime.apk`, the same way. It has no icon of its own.
-3. Open the game and tap **Portal** on the village screen. Levels unlock in order.
+If you installed the separate mod app for 2.1, you can uninstall it. Your progress is kept, because
+it's stored in the game's own save.
 
-To remove a mod, uninstall it like any app (it's listed as *Food Battle mod: …*).
-Your save isn't affected.
+## Installing other mods
+
+Food Battle Offline can also load extra level packs that install as a small separate app:
+
+1. Install the mod APK like any other app. It has no icon of its own.
+2. Open the game and tap **Portal**.
+
+To remove one, uninstall it like any app (it's listed as *Food Battle mod: …*).
 
 **Alternative:** if your device won't let apps see each other, copy the mod APK into
 `Android/data/com.smosh.foodbattle/files/mods/` (create the `mods` folder). The game
 loads mods from there too.
 
-## Space & Time (official example mod)
+## Space & Time
 
 Requested by players: two new worlds with 11 levels in total, all on brand-new maps.
-**Version 2.2 of the mod** needs game **2.2.0**. Every level is a proper quest:
+Every level is a proper quest:
 
 - **Objectives** on screen, with progress counts, wave counters and survival timers.
 - **An arrow** that leads you to the next objective, around walls and over bridges.
@@ -117,6 +120,8 @@ Every level also has two hidden stars on optional islands.
   hold `mod.json` and Unity AssetBundles (one per level, plus `shared.bundle`).
   Everything is stored uncompressed, so the game reads the bundles straight out of
   the installed APK with `AssetBundle.LoadFromFile(apk, 0, offset)`.
+- **Built-in mods.** The game also reads `assets/mods/<id>/` in its own APK, laid out the same way. Space & Time
+  ships like this. If a mod is both built in and installed, the newer version is used.
 - **Discovery.** The game lists installed apps with that meta-data. This needs
   `QUERY_ALL_PACKAGES` on Android 11+. It also checks `files/mods/*.apk`.
 - **Progress.** Mod levels are saved in the normal save file under their own quest

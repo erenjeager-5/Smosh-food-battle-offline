@@ -8,7 +8,7 @@
   See [COMPATIBILITY.md](COMPATIBILITY.md).
 - If a **1.x** build is already installed, **uninstall it first**: 2.0 is signed
   with a different key, so Android will refuse to install over it.
-- About **150 MB** of free space.
+- About **400 MB** of free space for 2.x (150 MB for 1.x).
 - The patched `FoodBattle_Offline.apk` (build it from your own copy of the game
   with [BUILDING.md](BUILDING.md)).
 

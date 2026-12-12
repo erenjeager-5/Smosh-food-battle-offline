@@ -18,7 +18,7 @@ There are two builds:
 | Android | **6.0** (API 23) or newer — up to Android 16 |
 | Graphics | **OpenGL ES 3.0** or **Vulkan** (almost every device from 2014 onwards) |
 | CPU | 64-bit ARM, 32-bit ARM or x86_64 (all three are in the APK) |
-| Storage | ~300 MB free for the game, plus ~60 MB for the Space & Time mod |
+| Storage | ~400 MB free (Space & Time is included) |
 | Memory | 2 GB RAM or more recommended |
 | Input | A touchscreen (or a mouse on Chromebooks / PC emulators) |
 
@@ -65,7 +65,7 @@ the [Discord](https://discord.gg/BmYZ72aUM3) or in an issue so it can be marked 
 | | Needs |
 |---|---|
 | Mod support (the **Portal** button) | Game **2.1.0** or newer |
-| **Space & Time 2.2** (new Donut Time Warp) | Game **2.2.0** or newer. Older versions say they need an update |
+| **Space & Time 2.2** (new Donut Time Warp) | Built into game **2.2.0** |
 | 1.x | Mods aren't supported |
 
 > [!IMPORTANT]
@@ -129,10 +129,10 @@ to it. See the [FAQ](FAQ.md#can-it-run-on-iphone-or-ipad).
 |---|---|---|
 | Package | `com.smosh.foodbattle` | `com.smosh.foodbattle` |
 | Game content | v1.31 | v1.31 (version code 20) |
-| App version | 2.2.0 (version code 35) | 1.31 (version code 20) |
+| App version | 2.2.0 (version code 36) | 1.31 (version code 20) |
 | Engine | Unity 6 (6000.0.85f2), IL2CPP | Unity 4.6.1p2, Mono scripting backend |
 | CPU architecture | armeabi-v7a, arm64-v8a, x86_64 | armeabi-v7a (32-bit ARM) only |
 | Graphics | OpenGL ES 3.0 or Vulkan | OpenGL ES 2.0+ |
 | minSdkVersion / targetSdkVersion | 23 / 35 | 14 / 23 |
-| Size | ~127 MB (expansion data included) | ~68 MB (expansion data included) |
+| Size | ~176 MB (expansion data and Space & Time included) | ~68 MB (expansion data included) |
 | Signing key | New key (not compatible with 1.x) | 1.x key |

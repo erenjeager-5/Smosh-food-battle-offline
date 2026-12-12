@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in the game or the docs doesn't work
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "Galaxy Tab A9+, Android 16"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      placeholder: "2.2.0"
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Level or screen
+      placeholder: "Village, level 3-2, Medieval..."
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you do just before?
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or recordings
+    validations:
+      required: false

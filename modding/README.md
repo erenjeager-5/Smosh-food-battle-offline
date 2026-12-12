@@ -76,6 +76,9 @@ export FB_KS_PASS=...                 # your keystore password (FB_KEYSTORE / FB
 python tools/pack_mod.py "$FB_PORT/mod_src/build/spacetime" FoodBattle_Mod_SpaceTime.apk
 ```
 
+To build the mod **into** the game instead, as 2.2.0 does, copy `mod.json` and the `*.bundle` files to
+`Assets/StreamingAssets/mods/spacetime/` before building the game, and skip `pack_mod.py`.
+
 `make_levels.py` caches recoloured textures and materials. Delete
 `Assets/Mods/SpaceTime/Textures/<theme>` or `Materials/<theme>` after you change a theme.
 

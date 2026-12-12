@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 // <meta-data android:name="foodbattle.mod" android:value="1"/>. Its assets/ folder holds
 // mod.json (what the mod adds) and Unity AssetBundles (the levels), stored uncompressed so
 // they can be read straight out of the installed APK without copying.
+// Mods can also ship inside the game's own APK, in assets/mods/<id>/ (from 2.2.0 Space & Time does).
 //
 // Mods only ADD content: their levels are recorded in the normal save under their own quest
 // IDs ("mod:<modId>:<levelId>"), coins and items go to the normal wallet, and removing a mod
@@ -33,6 +34,7 @@ public static class FBModLoader
     {
         public Manifest manifest;
         public string apkPath;                                    // file the bundles live in
+        public string root = "assets/";                           // folder inside that file
         public Dictionary<string, long> bundleOffsets = new Dictionary<string, long>(); // asset name -> data offset
     }
 
@@ -123,19 +125,25 @@ public static class FBModLoader
         FBQuest.Autoplay = DebugFlag("fb_autoplay");
         mods = new List<InstalledMod>();
         LastError = null;
-        foreach (string apk in FindModFiles())
+        var sources = new List<KeyValuePair<string, string>>();
+        foreach (string root in BuiltInRoots()) sources.Add(new KeyValuePair<string, string>(Application.dataPath, root));
+        foreach (string file in FindModFiles()) sources.Add(new KeyValuePair<string, string>(file, "assets/"));
+        foreach (var source in sources)
         {
+            string apk = source.Key;
             try
             {
-                var mod = Open(apk);
+                var mod = Open(apk, source.Value);
                 if (mod == null) continue;
                 if (mod.manifest.loaderVersion > LoaderVersion)
                 {
                     LastError = mod.manifest.name + " needs a newer version of Food Battle.";
                     continue;
                 }
-                if (mods.Exists(m => m.manifest.id == mod.manifest.id)) continue;
-                mods.Add(mod);
+                // The same mod twice (built in and as its own app): keep the newer one, the built-in one if they're equal.
+                int same = mods.FindIndex(m => m.manifest.id == mod.manifest.id);
+                if (same < 0) mods.Add(mod);
+                else if (VersionOf(mod) > VersionOf(mods[same])) mods[same] = mod;
             }
             catch (Exception e)
             {
@@ -143,7 +151,35 @@ public static class FBModLoader
                 Debug.LogWarning("[FBMod] " + LastError);
             }
         }
+        foreach (var m in mods) Debug.Log("[FBMod] using " + m.manifest.id + " " + m.manifest.version + " from " + (m.root == "assets/" ? "add-on " + Path.GetFileName(m.apkPath) : "the game itself"));
         Debug.Log("[FBMod] mods found: " + mods.Count);
+    }
+
+    static Version VersionOf(InstalledMod mod)
+    {
+        string v = mod.manifest.version ?? "";
+        if (v.IndexOf('.') < 0) v += ".0";
+        return Version.TryParse(v, out Version parsed) ? parsed : new Version(0, 0);
+    }
+
+    static List<string> builtInRoots;   // the game's own APK can't change while it runs, so look only once
+
+    static List<string> BuiltInRoots()
+    {
+        if (builtInRoots != null) return builtInRoots;
+        builtInRoots = new List<string>();
+#if UNITY_ANDROID && !UNITY_EDITOR
+        try
+        {
+            foreach (string name in ZipIndex(Application.dataPath).Keys)
+                if (name.StartsWith("assets/mods/") && name.EndsWith("/mod.json")) builtInRoots.Add(name.Substring(0, name.Length - "mod.json".Length));
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[FBMod] built-in mods: " + e.Message);
+        }
+#endif
+        return builtInRoots;
     }
 
     static List<string> FindModFiles()
@@ -181,17 +217,17 @@ public static class FBModLoader
         return found;
     }
 
-    static InstalledMod Open(string apk)
+    static InstalledMod Open(string apk, string root)
     {
         var entries = ZipIndex(apk);
-        if (!entries.TryGetValue("assets/mod.json", out ZipEntry manifestEntry)) return null;
+        if (!entries.TryGetValue(root + "mod.json", out ZipEntry manifestEntry)) return null;
         string json = Encoding.UTF8.GetString(ReadStored(apk, manifestEntry));
-        var mod = new InstalledMod { manifest = JsonUtility.FromJson<Manifest>(json), apkPath = apk };
+        var mod = new InstalledMod { manifest = JsonUtility.FromJson<Manifest>(json), apkPath = apk, root = root };
         foreach (var kv in entries)
         {
-            if (!kv.Key.StartsWith("assets/") || !kv.Key.EndsWith(".bundle")) continue;
+            if (!kv.Key.StartsWith(root) || !kv.Key.EndsWith(".bundle")) continue;
             if (kv.Value.method != 0) throw new Exception(kv.Key + " is compressed inside the APK");
-            mod.bundleOffsets[kv.Key.Substring(7)] = kv.Value.dataOffset;
+            mod.bundleOffsets[kv.Key.Substring(root.Length)] = kv.Value.dataOffset;
         }
         return mod;
     }
@@ -368,10 +404,9 @@ public static class FBModLoader
     static AssetBundle LoadBundle(InstalledMod mod, string name)
     {
         if (string.IsNullOrEmpty(name)) return null;
-        string key = mod.apkPath + "|" + name;
+        string prefix = mod.apkPath + "|" + mod.root + "|", key = prefix + name;
         if (openBundles.TryGetValue(key, out AssetBundle b) && b != null) return b;
         // The mod was updated while the game was open: close the old file's bundles first.
-        string prefix = mod.apkPath + "|";
         foreach (string old in new List<string>(openBundles.Keys))
         {
             if (old.StartsWith(prefix)) continue;

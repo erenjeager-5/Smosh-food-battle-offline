@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Discord
+    url: https://discord.gg/BmYZ72aUM3
+    about: Questions, updates and quick help
+  - name: Troubleshooting guide
+    url: https://github.com/erenjeager-5/Smosh-food-battle-offline/blob/main/docs/TROUBLESHOOTING.md
+    about: Install errors, black screens and save problems

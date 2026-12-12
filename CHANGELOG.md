@@ -2,8 +2,8 @@
 
 ## 2.2.0 — Donut Time Warp remade
 
-Installs over any 2.x and keeps your save. Get the matching
-`FoodBattle_Mod_SpaceTime.apk` (mod version 2.2) too.
+Installs over any 2.x and keeps your save. The Space & Time levels are now **built in**:
+one APK, nothing else to install.
 
 ### Added
 - **Every Donut Time Warp era has its own look**: floors, scenery, landmarks and
@@ -22,6 +22,8 @@ Installs over any 2.x and keeps your save. Get the matching
 - **Boss fights in three phases**, with a big health bar.
 
 ### Changed
+- **Space & Time ships inside the game.** If the separate mod app from 2.1 is still installed, you can
+  uninstall it. Levels don't show up twice, and your progress stays.
 - Space & Time 2.2 needs game 2.2.0. Older versions say they need an update.
 - Enemies in the space levels now show their proper colours.
 - Calmer colours in every mod level: no more glaring floors, neon lines or very strong
