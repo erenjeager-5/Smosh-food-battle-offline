@@ -24,7 +24,7 @@ public static partial class FBLevelGen
                               List<GameObject> npcs, QuestEndTFG tfg)
     {
         var steps = L.steps ?? new QStep[0];
-        MakeFxBank(play);
+        MakeFxBank(play, L);
 
         // Rooms an arena objective points at always get an arena, even without a lock or extra waves.
         var arenaRooms = new HashSet<int>();
@@ -41,6 +41,8 @@ public static partial class FBLevelGen
 
         var templates = MakeTemplates(L, kit, play);
         BuildQuest(L, kit, play, rooms, gates, npcs, tfg);
+        AddBossPhases(L, play);   // before AddAbilities, which copies enemies for splitting
+        BuildHazards(L, play);
         AddAbilities(L, play, templates);
     }
 
@@ -438,11 +440,16 @@ public static partial class FBLevelGen
                     }
                     break;
                 case FBQuest.Kind.Plates:
-                    foreach (var p in pts) targets.Add(MakePlate(kit, holder, p, 0f).gameObject);
+                    foreach (var p in pts)
+                    {
+                        var pl = MakePlate(kit, holder, p, 0f);
+                        if (s.style == "beacon" && IsEra(L)) AddBeacon(L, pl, PlateRootOrSelf(pl.gameObject).transform);
+                        targets.Add(pl.gameObject);
+                    }
                     revealLater = true;
                     break;
                 case FBQuest.Kind.Pickups:
-                    foreach (var p in pts) targets.Add(MakePickup(holder, p, PickupText(s.text)));
+                    foreach (var p in pts) targets.Add(s.weapon >= 0 ? MakeWeaponPickup(holder, p, s.weapon) : MakePickup(holder, p, PickupText(s.text)));
                     revealLater = true;
                     break;
                 case FBQuest.Kind.Break:
@@ -535,11 +542,12 @@ public static partial class FBLevelGen
         t.name = ec.gameObject.name;
         t.transform.position = new Vector3(0, -50, 0);
         foreach (var ab in t.GetComponents<FBAbility>()) UnityEngine.Object.DestroyImmediate(ab);
+        foreach (var bp in t.GetComponents<FBBoss>()) UnityEngine.Object.DestroyImmediate(bp);
         splitTemplates[key] = t;
         return t;
     }
 
-    static void MakeFxBank(Transform play)
+    static void MakeFxBank(Transform play, LevelLayout L)
     {
         var go = new GameObject("FxBank");
         go.transform.SetParent(play, false);
@@ -556,6 +564,7 @@ public static partial class FBLevelGen
         fb.poof = load("VFX_Airpoof");
         fb.fire = load("vfx_enemyOnFire");
         fb.jelly = load("JellySplat");
+        if (IsEra(L)) FillFxBank(L, fb);
     }
 
     static void PlaceThing(Thing t, Kit kit, Transform play)

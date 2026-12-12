@@ -7,7 +7,7 @@ https://discord.gg/BmYZ72aUM3
 
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 ![Game version](https://img.shields.io/badge/game-v1.31-orange)
-![Release](https://img.shields.io/badge/release-2.1.3-blueviolet)
+![Release](https://img.shields.io/badge/release-2.2.0-blueviolet)
 ![Engine](https://img.shields.io/badge/engine-Unity_6-222222)
 ![64-bit](https://img.shields.io/badge/64--bit-supported-brightgreen)
 ![Status](https://img.shields.io/badge/status-playable-brightgreen)
@@ -56,13 +56,13 @@ available for older Android 4.x–5.x devices.
 and keep your progress. The first one is the player-requested **Space & Time**
 mod: 11 brand-new levels across a space world and a donut time-travel arc, each
 with its own puzzles and boss fights, ending in the hardest level in the game.
-**2.1.2** turns every mod level into a real quest with new enemy moves, and
+**2.1.2** turned every mod level into a real quest with new enemy moves, and
 lets you **[move your save](docs/SAVE-TRANSFER.md)**, even from 1.x. See
 **[docs/MODS.md](docs/MODS.md)**.
 
-**Coming next: 2.2.0** remakes the Donut Time Warp with new enemies, weapons, traps and
-boss fights. Fixes for enemies that stand still and gates that block the way after
-opening are being worked on. It is not released yet. See the [changelog](CHANGELOG.md).
+**2.2.0** (latest) remakes the Donut Time Warp with new enemies, weapons, traps and
+boss fights. It also fixes enemies that stood still, gates that blocked the way after
+opening, and colours that were too bright. See the [changelog](CHANGELOG.md).
 
 ## Screenshots
 

@@ -116,6 +116,20 @@ public static class FBFx
         return !g.activeInHierarchy;
     }
 
+    // Living enemies within r metres (on the flat).
+    public static List<EnemyController> EnemiesNear(Vector3 pos, float r)
+    {
+        var list = new List<EnemyController>();
+        var part = Singleton<LevelManager>.Exists ? Singleton<LevelManager>.Instance.enemySpatialPartition : null;
+        if (part == null || part.m_allObjects == null) return list;
+        foreach (var o in part.m_allObjects)
+        {
+            var e = o == null ? null : o.m_object as EnemyController;
+            if (e != null && e.cc != null && e.cc.IsAlive && e.gameObject.activeInHierarchy && FlatDist(e.transform.position, pos) < r) list.Add(e);
+        }
+        return list;
+    }
+
     public static void WarpPlayer(Vector3 pos)
     {
         var p = Player;

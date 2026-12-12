@@ -7,7 +7,7 @@ the mod at the start or after finishing all six acts.
 
 ## Installing a mod
 
-1. Install **Food Battle 2.1.2** or newer. It installs over any other 2.x and keeps your save.
+1. Install **Food Battle 2.2.0** or newer. It installs over any other 2.x and keeps your save.
 2. Install the mod, `FoodBattle_Mod_SpaceTime.apk`, the same way. It has no icon of its own.
 3. Open the game and tap **Portal** on the village screen. Levels unlock in order.
 
@@ -21,7 +21,7 @@ loads mods from there too.
 ## Space & Time (official example mod)
 
 Requested by players: two new worlds with 11 levels in total, all on brand-new maps.
-**Version 2.1 of the mod** (needs game **2.1.2**) turns every level into a proper quest:
+**Version 2.2 of the mod** needs game **2.2.0**. Every level is a proper quest:
 
 - **Objectives** on screen, with progress counts, wave counters and survival timers.
 - **An arrow** that leads you to the next objective, around walls and over bridges.
@@ -48,6 +48,35 @@ Attacks show a red warning on the ground first, so you can dodge them.
 | Slime | Leaves sticky puddles |
 | Rewind | Turns back time once to heal |
 
+The Donut Time Warp adds ten more:
+
+| Move | What it does |
+|---|---|
+| Roll | Curls up and rolls at you, sometimes several times in a row |
+| Fissure | Cracks the ground in a line towards you |
+| Burrow | Digs under, follows you, then bursts up |
+| Tornado | Sends a whirlwind that chases you |
+| Bombs | Throws dynamite with a short fuse |
+| Sweep | Swings a laser round in a wide arc |
+| Breath | Breathes fire in a cone |
+| Clones | Hides among fake copies that fall over in one hit |
+| Rally | Heals nearby donuts and speeds them up |
+| Time Slow | Halves your speed if you're caught in the bubble |
+
+### Era weapons
+
+Each era has a weapon to find. It replaces your sword until the level ends and hits harder.
+Your sword's level still counts. Tap its button on the right for the special attack.
+
+| Weapon | Special |
+|---|---|
+| Boulder Drumstick | **Quake**: hurts and stuns everything around you |
+| Golden Baguette | **Sunbeam**: a beam through every enemy in a line |
+| Candy Cane Lance | **Charge**: dash straight through enemies |
+| Dynamite Churros | **Kaboom**: throws three bombs |
+| Plasma Whisk | **Orbital**: strikes up to six enemies from above |
+| Time Rolling Pin | **Freeze**: stops every donut nearby for a few seconds |
+
 ### Galactic Grub (space)
 
 | Level | The quest |
@@ -64,17 +93,20 @@ Space levels have a starfield, planets and **low gravity**.
 
 | Level | The quest | Boss |
 |---|---|---|
-| Stone Age | Find the fire stones hidden in the maze and hunt the Mammoth Berry | **Rock Donut** |
-| Ancient Egypt | Clear the temple, break into each tomb and press its seal | **Pharaoh** |
-| Medieval | Smash the drawbridge winch, storm the courtyard, take both towers | **Sir Sprinkles** |
-| Wild West | Win a street brawl, recover the stolen gold, survive the canyon ambush | **Cowboy Donut** |
-| Future | Shut down the laser grid, wreck the server cores, survive the meltdown | **Cyber Donut 3000** |
+| Stone Age | Hunt Sabertooth Crullers, dodge boulders in the maze, find the fire stones and light signal fires on the lava path | **Rock Donut** |
+| Ancient Egypt | Clear the temple, light a brazier in all four tombs and cross the Hall of Blades | **Pharaoh** |
+| Medieval | Cross the siege field, storm the courtyard, raise your banners and slay the **Dragon Donut** | **Sir Sprinkles** |
+| Wild West | Win a street brawl, recover the stolen gold, ring the town bells and dodge the mine carts | **Cowboy Donut** |
+| Future | Shut down the droids, wreck and hack the servers, survive the meltdown and cross the laser hangar | **Cyber Donut 3000** |
 | **Finale: Donuts of All Time** | Smash the time anchor in all five eras, then enter the rift | **All seven, at once** |
 
 **The finale is meant to be brutal.** Enemies have +160% health and +110% damage,
 and use their moves far more often than anywhere else. Every era island locks you in
-for three waves. The rift has **five waves**, and the last one is all seven bosses
+for three waves, with that era's traps. The rift has **five waves**, and the last one is all seven bosses
 together. Each boss can rewind time once to heal.
+
+Era bosses get angrier at two thirds and one third health: they attack faster, and most switch on
+a trap in their arena.
 
 Every level also has two hidden stars on optional islands.
 
@@ -93,8 +125,8 @@ Every level also has two hidden stars on optional islands.
 - **Levels** are scenes built with the same Unity project as the game, so they reuse
   the game's player, combat, enemies and HUD. Each level can set a gravity scale.
 - **Quests and enemy moves** come from scripts inside the game (`FBQuest`, `FBArena`,
-  `FBAbility` and friends, from 2.1.2). A mod only holds data that uses them, which is
-  why this mod needs 2.1.2.
+  `FBAbility`, `FBHazard`, `FBWeapon`, `FBBoss` and friends). A mod only holds data that uses
+  them, which is why this mod needs 2.2.0.
 - `mod.json` lists the worlds and levels (name, scene, bundle, which level unlocks it,
   gravity) plus text strings for enemy names and dialogue.
 

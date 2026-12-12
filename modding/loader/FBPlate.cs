@@ -8,12 +8,13 @@ public class FBPlate : MonoBehaviour
     public float holdTime;
     public FBGate[] gates = new FBGate[0];
     public Transform top;
+    public GameObject lightUp;       // e.g. the flames of a brazier: shown once pressed
     public bool pressed;
     float timer;
     int lastShown = -1;
     Vector3 topPos;
 
-    void Start() { if (top != null) topPos = top.localPosition; }
+    void Start() { if (top != null) topPos = top.localPosition; if (lightUp != null) lightUp.SetActive(pressed); }
 
     public bool PlayerOn
     {
@@ -40,6 +41,7 @@ public class FBPlate : MonoBehaviour
     void Update()
     {
         bool on = PlayerOn;
+        if (lightUp != null && lightUp.activeSelf != pressed) lightUp.SetActive(pressed);
         if (on)
         {
             if (!pressed) { pressed = true; SetGates(true); FBFx.Notify(holdTime > 0f ? "Gate open - run!" : "Click!"); }

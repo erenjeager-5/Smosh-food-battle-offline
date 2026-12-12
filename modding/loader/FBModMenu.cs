@@ -81,6 +81,8 @@ public class FBModMenu : MonoBehaviour
         HandlePointer();
         UpdateBanner();
         UpdateArrow();
+        UpdateFightHud();
+        UpdateCamera();
         bool inVillage = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "village"
             && ScreenManager.Instance != null && ScreenManager.Instance.GetTopScreen() is VillageBaseScreen
             && !FBModLoader.InModLevel;
@@ -148,6 +150,15 @@ public class FBModMenu : MonoBehaviour
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = new Vector2(x, -40f);
         rt.sizeDelta = new Vector2(340f, 110f);
+    }
+
+    // True where one of our visible buttons is (on 16:10 tablets Portal and Save lie on top of Anthony's house).
+    public static bool Covers(Vector2 pos)
+    {
+        if (instance == null) return false;
+        foreach (var t in instance.tapTargets)
+            if (t.Key != null && t.Key.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(t.Key, pos, null)) return true;
+        return false;
     }
 
     void HandlePointer()
@@ -238,7 +249,7 @@ public class FBModMenu : MonoBehaviour
                 bannerGroup.blocksRaycasts = false; bannerGroup.interactable = false;
                 var rt = img.rectTransform;
                 rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
-                rt.anchoredPosition = new Vector2(0f, -125f);
+                rt.anchoredPosition = new Vector2(0f, -156f);
                 bannerText = MakeText(banner.transform, "", 40, new Color(1f, 0.93f, 0.45f), TextAnchor.MiddleCenter);
                 bannerText.raycastTarget = false;
                 bannerText.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -253,6 +264,115 @@ public class FBModMenu : MonoBehaviour
         bool show = playing && now < bannerUntil;
         if (banner.activeSelf != show) banner.SetActive(show);
         if (show) bannerGroup.alpha = Mathf.Clamp01(Mathf.Min((now - bannerFrom) / 0.15f, (bannerUntil - now) / 0.35f));
+    }
+
+    // ---------------------------------------------------------------- era weapon button and boss health bar
+
+    GameObject powerButton, bossBar, questLine;
+    Text powerText, bossName, questText;
+    Image powerImage;
+    RectTransform bossFill;
+
+    // True when a tap lands on our own HUD button, so the game doesn't also walk there.
+    public static bool OverHud(Vector2 pos)
+    {
+        var b = instance != null ? instance.powerButton : null;
+        return b != null && b.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)b.transform, pos, null);
+    }
+
+    void UpdateFightHud()
+    {
+        bool playing = FBModLoader.InModLevel && ScreenManager.Instance != null && ScreenManager.Instance.GetTopScreen() is GameplayHUD;
+        string goal = playing && FBQuest.Current != null ? FBQuest.Current.HudText : null;
+        bool hasGoal = !string.IsNullOrEmpty(goal);
+        if (hasGoal && questLine == null)
+        {
+            var back = MakeImage(transform, "QuestLine", new Color(0.08f, 0.02f, 0.12f, 0.6f));
+            back.raycastTarget = false;
+            questLine = back.gameObject;
+            var rt = back.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -100f);
+            questText = MakeText(questLine.transform, "", 34, Color.white, TextAnchor.MiddleCenter);
+            questText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Stretch(questText.rectTransform, 0f);
+        }
+        if (questLine != null && questLine.activeSelf != hasGoal) questLine.SetActive(hasGoal);
+        if (hasGoal)
+        {
+            goal = goal.Replace("\n", " ");
+            if (questText.text != goal) { questText.text = goal; ((RectTransform)questLine.transform).sizeDelta = new Vector2(questText.preferredWidth + 44f, 46f); }
+        }
+
+        var w = playing ? FBWeapon.Current : null;
+        if (w != null && powerButton == null)
+        {
+            powerButton = MakeButton(transform, "", Pink, () => { if (FBWeapon.Current != null) FBWeapon.Current.Use(); });
+            var rt = powerButton.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
+            rt.anchoredPosition = new Vector2(-24f, 330f);
+            rt.sizeDelta = new Vector2(190f, 120f);
+            powerText = powerButton.GetComponentInChildren<Text>();
+            powerText.horizontalOverflow = HorizontalWrapMode.Overflow; powerText.fontSize = 34;   // "Sunbeam" must fit on one line
+            powerImage = powerButton.GetComponent<Image>();
+        }
+        if (powerButton != null && powerButton.activeSelf != (w != null)) powerButton.SetActive(w != null);
+        if (w != null)
+        {
+            bool ok = w.ready <= 0f;
+            string t = ok ? FBWeapon.Specials[(int)w.kind] : Mathf.CeilToInt(w.ready).ToString();
+            if (powerText.text != t) powerText.text = t;
+            powerImage.color = ok ? Color.Lerp(Pink, new Color(1f, 0.7f, 0.2f), 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f)) : Locked;
+        }
+
+        var boss = playing ? FBBoss.Current : null;
+        if (boss != null && bossBar == null)
+        {
+            var back = MakeImage(transform, "BossBar", new Color(0.08f, 0.02f, 0.12f, 0.85f));
+            back.raycastTarget = false;
+            bossBar = back.gameObject;
+            var rt = back.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);   // at the top: the player's own bars fill the bottom on tablets
+            rt.anchoredPosition = new Vector2(0f, -192f);
+            rt.sizeDelta = new Vector2(620f, 30f);
+            var fill = MakeImage(bossBar.transform, "Fill", new Color(1f, 0.25f, 0.35f, 1f));
+            fill.raycastTarget = false;
+            bossFill = fill.rectTransform;
+            bossFill.anchorMin = Vector2.zero; bossFill.pivot = new Vector2(0f, 0.5f);
+            foreach (float at in new[] { 1f / 3f, 2f / 3f })   // where the next phase starts
+            {
+                var tick = MakeImage(bossBar.transform, "Tick", new Color(1f, 1f, 1f, 0.8f));
+                tick.raycastTarget = false;
+                tick.rectTransform.anchorMin = new Vector2(at, 0f); tick.rectTransform.anchorMax = new Vector2(at, 1f);
+                tick.rectTransform.sizeDelta = new Vector2(4f, 0f); tick.rectTransform.anchoredPosition = Vector2.zero;
+            }
+            bossName = MakeText(bossBar.transform, "", 34, Color.white, TextAnchor.LowerCenter);
+            bossName.raycastTarget = false;
+            bossName.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Place(bossName.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 44f), new Vector2(0f, 44f));
+        }
+        if (bossBar != null && bossBar.activeSelf != (boss != null)) bossBar.SetActive(boss != null);
+        if (boss == null && banner != null) ((RectTransform)banner.transform).anchoredPosition = new Vector2(0f, -156f);
+        if (boss != null)
+        {
+            if (bossName.text != boss.title) bossName.text = boss.title;
+            bossFill.anchorMax = new Vector2(boss.Health, 1f);
+            if (banner != null) ((RectTransform)banner.transform).anchoredPosition = new Vector2(0f, -232f);
+            bossFill.offsetMin = new Vector2(4f, 4f); bossFill.offsetMax = new Vector2(-4f, -4f);
+        }
+    }
+
+    // ---------------------------------------------------------------- backdrop
+
+    public const float StoryFar = 40f, ModFar = 500f;
+
+    // The game's camera only draws 40 units deep. The sky, moats and planets round the mod levels lie deeper.
+    void UpdateCamera()
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        if (FBModLoader.InModLevel) { if (Mathf.Approximately(cam.farClipPlane, StoryFar)) cam.farClipPlane = ModFar; }
+        else if (Mathf.Approximately(cam.farClipPlane, ModFar)) cam.farClipPlane = StoryFar;
     }
 
     // ---------------------------------------------------------------- objective arrow
@@ -418,7 +538,8 @@ public class FBModMenu : MonoBehaviour
         scroll = null;
         if (saveStatus != null) FBSaveTransfer.CancelPending();
         saveStatus = null;
-        tapTargets.RemoveAll(t => t.Key == null || (t.Key != portalButton.GetComponent<RectTransform>() && t.Key != saveButton.GetComponent<RectTransform>()));
+        // only the closed panel's buttons go; Portal, Save and the weapon button sit directly on the canvas and stay
+        tapTargets.RemoveAll(t => t.Key == null || t.Key.parent != transform);
         SetGameInput(true);
     }
 

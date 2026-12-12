@@ -2,7 +2,7 @@
 
 There are two builds:
 
-- **2.x** (2.0, 2.1, 2.1.1, **2.1.2** latest) — the game rebuilt on **Unity 6** with 32-bit ARM,
+- **2.x** (2.0, 2.1, 2.1.1, 2.1.2, 2.1.3, **2.2.0** latest) — the game rebuilt on **Unity 6** with 32-bit ARM,
   64-bit ARM and x86_64 code. Runs on 64-bit-only phones and current Android, and
   supports **mods**. **Needs Android 6.0 or newer.**
 - **1.x** — the original Unity 4.6 engine with the offline fixes baked in.
@@ -65,14 +65,14 @@ the [Discord](https://discord.gg/BmYZ72aUM3) or in an issue so it can be marked 
 | | Needs |
 |---|---|
 | Mod support (the **Portal** button) | Game **2.1.0** or newer |
-| **Space & Time 2.1** (quests, new enemy moves) | Game **2.1.2** or newer. Older versions say they need an update |
+| **Space & Time 2.2** (new Donut Time Warp) | Game **2.2.0** or newer. Older versions say they need an update |
 | 1.x | Mods aren't supported |
 
 > [!IMPORTANT]
 > 2.x is signed with a **new key**. If 1.x is installed, **uninstall it first**
 > — Android won't install 2.x over it. To keep your
 > progress, [copy your save out first](SAVE-TRANSFER.md).
-> 2.x updates (2.0 → 2.1 → 2.1.2) install over each other and **keep your save**.
+> 2.x updates (2.0 → 2.1 → 2.2) install over each other and **keep your save**.
 
 ## Summary — 1.x (Unity 4.6)
 
@@ -125,11 +125,11 @@ to it. See the [FAQ](FAQ.md#can-it-run-on-iphone-or-ipad).
 
 ## Technical details of the APKs
 
-| | 2.1.2 | 1.x |
+| | 2.2.0 | 1.x |
 |---|---|---|
 | Package | `com.smosh.foodbattle` | `com.smosh.foodbattle` |
 | Game content | v1.31 | v1.31 (version code 20) |
-| App version | 2.1.2 (version code 33) | 1.31 (version code 20) |
+| App version | 2.2.0 (version code 35) | 1.31 (version code 20) |
 | Engine | Unity 6 (6000.0.85f2), IL2CPP | Unity 4.6.1p2, Mono scripting backend |
 | CPU architecture | armeabi-v7a, arm64-v8a, x86_64 | armeabi-v7a (32-bit ARM) only |
 | Graphics | OpenGL ES 3.0 or Vulkan | OpenGL ES 2.0+ |

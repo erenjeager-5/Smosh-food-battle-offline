@@ -18,16 +18,17 @@ public static partial class FBLevelGen
     [Serializable] public class LayoutFile { public LevelLayout[] levels; }
     [Serializable] public class LevelLayout
     {
-        public string id, sky, light;
+        public string id, sky, light, era;
         public float hp = 1f, dmg = 1f;
         public int start, end, seed;
         public Room[] rooms; public Link[] links; public Wall[] walls; public Thing[] things; public BossTune[] bosses;
         public string questName, intro;
         public QStep[] steps; public AbilitySpec[] abilities;
+        public Variant[] variants; public CostumeSpec[] costumes; public HazardSpec[] hazards; public PhaseSpec[] phases;
     }
     [Serializable] public class QStep
     {
-        public int kind; public string text, target, dlg, done; public float[] pts; public float radius; public string[] opens;
+        public int kind; public string text, target, dlg, done; public float[] pts; public float radius; public string[] opens; public int weapon = -1; public string style;
     }
     [Serializable] public class AbilitySpec
     {
@@ -35,7 +36,7 @@ public static partial class FBLevelGen
     }
     [Serializable] public class Room
     {
-        public string name; public float x, z, w, d, survive; public int disc, lockIn;
+        public string name; public float x, z, w, d, survive; public int disc, lockIn, floor;
         public string[] enemies, wave2, wave3, wave4, wave5;
     }
     [Serializable] public class Link
@@ -182,6 +183,8 @@ public static partial class FBLevelGen
             if (!string.IsNullOrEmpty(ab.template) && ab.template.Contains("/") && !kit.enemies.ContainsKey(ab.template))
                 imports.Add(new KeyValuePair<string, string>(ab.template, ab.template));
         Import(kit, imports, paths, scene);
+        MakeVariants(L, kit);
+        DressEnemies(L, kit);
 
         // ---- keep the level's plumbing, delete everything else ----
         var keep = new HashSet<GameObject>();
@@ -225,9 +228,12 @@ public static partial class FBLevelGen
 
         // ---- geometry ----
         Bounds lb = LevelBounds(L);
+        if (IsEra(L)) { float side = Mathf.Max(lb.size.x, lb.size.z); lb.size = new Vector3(side, lb.size.y, side); }   // square, so floor patterns aren't stretched
         Directory.CreateDirectory(dir);
         var groundMat = GroundMaterial(L, kit, lb, dir);
+        if (IsEra(L)) kit.skirt = null;   // some eras' own cliffs use a shader our textures don't fit
         var skirtMat = SkirtMaterial(kit, dir);
+        if (IsEra(L)) EraGround(L, groundMat, skirtMat, lb.size.x);
         var walk = new List<Mesh>();
         var bridges = new Dictionary<int, GameObject>();
 
@@ -251,10 +257,12 @@ public static partial class FBLevelGen
             bridges[i] = bridge;
             walk.Add(Slab(Strip(a, b, lk.width, 0f)));
         }
+        if (IsEra(L)) { kit.decorTall.Clear(); kit.decorSmall.Clear(); }   // eras have their own scenery
         foreach (var w in L.walls ?? new Wall[0]) MakeWall(geo, w, skirtMat, kit);
 
         // Decor around island rims (never on bridges).
         for (int i = 0; i < L.rooms.Length; i++) Decorate(geo, L, i, kit);
+        if (IsEra(L)) BuildScenery(L);
 
         // Lights: one coloured point light per island so the prelighter gives each its own mood.
         Color lc = ParseColor(L.light, new Color(1f, 0.95f, 0.85f));
@@ -373,6 +381,9 @@ public static partial class FBLevelGen
                 if (found == null) { Debug.LogWarning("[FBLevelGen] import not found: " + kv.Value); continue; }
                 var copy = UnityEngine.Object.Instantiate(found);
                 copy.name = found.name;
+                // This level's layout says what moves it has, not the level it came from.
+                foreach (var mv in copy.GetComponentsInChildren<FBAbility>(true)) UnityEngine.Object.DestroyImmediate(mv);
+                foreach (var mv in copy.GetComponentsInChildren<FBBoss>(true)) UnityEngine.Object.DestroyImmediate(mv);
                 SceneManager.MoveGameObjectToScene(copy, target);
                 copy.transform.SetParent(kit.root, false);
                 copy.transform.localPosition = Vector3.zero;
@@ -659,7 +670,7 @@ public static partial class FBLevelGen
     // ---------------------------------------------------------------- materials
     static Material GroundMaterial(LevelLayout L, Kit kit, Bounds lb, string dir)
     {
-        int res = 256;
+        int res = IsEra(L) ? 512 : 256;
         var tex = new Texture2D(res, res, TextureFormat.RGBA32, false);
         var px = new Color[res * res];
         for (int y = 0; y < res; y++)
@@ -683,6 +694,7 @@ public static partial class FBLevelGen
                 }
                 rock *= 0.55f + 0.45f * Mathf.PerlinNoise(p.x * 0.4f, p.z * 0.4f);
                 float r1 = (1 - g) * (1 - rock), r2 = g * (1 - rock);
+                if (Paved(L, p, out int floor)) { r1 = floor == 1 ? 1f : 0f; r2 = floor == 2 ? 1f : 0f; rock = floor == 3 ? 1f : 0f; }
                 px[y * res + x] = new Color(r1, r2, rock, 1f);
             }
         tex.SetPixels(px); tex.Apply();
@@ -708,6 +720,19 @@ public static partial class FBLevelGen
 
     // The source scenes were lit for other ground textures, so some came out pure white and others nearly black.
     // Works out how bright the ground will end up and scales the lighting into a comfortable range.
+    // Light on flat ground near the middle of an island, the way MeshPrelighter adds it up.
+    static Color LitColor(MeshPrelighter prel, float p2)
+    {
+        Color lit = prel.ambientColor, room = Color.black; int rooms = 0;
+        foreach (var l in FindAll<Light>(false))
+        {
+            float k = l.intensity * l.intensity * p2;
+            if (l.type == LightType.Directional) lit += l.color * k * Mathf.Max(0f, -l.transform.forward.y);
+            else if (l.name.StartsWith("RoomLight_")) { room += l.color * k * 0.7f; rooms++; }
+        }
+        return rooms > 0 ? lit + room / rooms : lit;
+    }
+
     public static void BalanceLight(string id)
     {
         var prel = FindAll<MeshPrelighter>().FirstOrDefault();
@@ -729,15 +754,28 @@ public static partial class FBLevelGen
         if (weight <= 0f) return;
         tex /= weight;
         float p2 = prel.intensity * prel.intensity;
-        Color lit = prel.ambientColor;
-        foreach (var l in FindAll<Light>(false))
+        Color lit = LitColor(prel, p2);
         {
-            float k = l.intensity * l.intensity * p2;
-            if (l.type == LightType.Directional) lit += l.color * k * Mathf.Max(0f, -l.transform.forward.y);
+            // The lights come from a story level with its own strong tints (Medieval was all blue, Egypt turquoise,
+            // island sides hot pink). Give every mod level the same calm set: soft grey, one sun, a light mood tint.
+            float mood = id.Contains("Galactic") ? 0.35f : 0.2f;
+            float grey = prel.ambientColor.grayscale;
+            prel.ambientColor = Color.Lerp(Color.white, prel.ambientColor / Mathf.Max(0.01f, grey), mood) * 0.5f; prel.ambientColor.a = 1f;
+            Light sun = null;
+            foreach (var l in FindAll<Light>(false))
+                if (l.type == LightType.Directional && (sun == null || l.transform.forward.y < sun.transform.forward.y)) sun = l;
+            foreach (var l in FindAll<Light>(false))
+            {
+                float strength = l == sun ? 0.5f : l.type == LightType.Directional ? 0.06f : 0.45f;
+                l.intensity = Mathf.Sqrt(strength / Mathf.Max(0.01f, p2));
+                l.color = Color.Lerp(Color.white, l.color / Mathf.Max(0.05f, l.color.maxColorComponent), mood);
+                EditorUtility.SetDirty(l);
+            }
+            lit = LitColor(prel, p2);
+            Debug.Log("[FBLevelGen] light " + id + ": calm lights, ground light " + lit.ToString("F2"));
         }
-        lit += new Color(1f, 1f, 1f) * (0.55f * 0.55f * p2 * 0.7f);   // island light near the middle of an island
         float bright = Mathf.Max(lit.r * tex.r, lit.g * tex.g, lit.b * tex.b);
-        float want = Mathf.Clamp(bright, 0.42f, 0.68f);
+        float want = Mathf.Clamp(bright, 0.42f, 0.62f);
         float s = want / Mathf.Max(0.01f, bright);
         Debug.Log("[FBLevelGen] light " + id + ": ground brightness " + bright.ToString("F2") + " -> " + want.ToString("F2"));
         prel.intensity *= Mathf.Sqrt(s);

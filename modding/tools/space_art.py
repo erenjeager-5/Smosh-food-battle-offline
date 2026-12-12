@@ -4,6 +4,9 @@ import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from themes import calm  # noqa: E402
+
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(7)
@@ -22,6 +25,8 @@ def noise(n, octaves=5, seed=0):
 
 
 def save(a, name, mode="RGB"):
+    a = np.clip(a, 0, 1)
+    a = np.concatenate([calm(a[..., :3], lo=0.12, hi=0.74), a[..., 3:]], -1)
     Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), mode).save(os.path.join(OUT, name))
 
 
@@ -29,9 +34,9 @@ def save(a, name, mode="RGB"):
 N = 1024
 n1, n2 = noise(N, seed=1), noise(N, seed=2)
 sky = np.zeros((N, N, 3), np.float32)
-sky += np.array([0.02, 0.02, 0.07])
-sky += (n1[..., None] ** 3) * np.array([0.35, 0.10, 0.45])
-sky += (n2[..., None] ** 4) * np.array([0.05, 0.30, 0.35])
+sky += np.array([0.07, 0.07, 0.14])
+sky += (n1[..., None] ** 3) * np.array([0.20, 0.10, 0.26])
+sky += (n2[..., None] ** 4) * np.array([0.05, 0.18, 0.22])
 img = Image.fromarray((np.clip(sky, 0, 1) * 255).astype(np.uint8))
 px = np.asarray(img).copy()
 for _ in range(2600):
@@ -39,10 +44,10 @@ for _ in range(2600):
     b = rng.random() ** 3
     c = np.array([1, 1, 1]) * (0.5 + 0.5 * b)
     tintc = rng.choice([[1, 1, 1], [1, .9, .7], [.7, .85, 1]])
-    px[y, x] = np.clip(c * tintc * 255, 0, 255)
+    px[y, x] = np.clip(c * tintc * 190, 0, 255)
     if b > 0.6:
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            px[(y + dy) % N, (x + dx) % N] = np.clip(c * tintc * 160, 0, 255)
+            px[(y + dy) % N, (x + dx) % N] = np.clip(c * tintc * 110, 0, 255)
 Image.fromarray(px).save(os.path.join(OUT, "ST_Stars.png"))
 
 # Planets (equirectangular-ish maps for a UV sphere)

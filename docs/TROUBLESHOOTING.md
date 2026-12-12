@@ -17,6 +17,9 @@
 |---|---|
 | **Black screen on the very first launch** | Normal — wait up to a minute. It only happens once |
 | **Black screen every launch (emulator)** | Change the emulator's graphics mode — see [INSTALL-EMULATORS.md](INSTALL-EMULATORS.md#emulator-troubleshooting) |
+| **A mod level won't open** (2.1.2) | Update the game to 2.1.3 or newer. Until then, close the game fully and open that level first |
+| **Stuck on the loading screen after playing mod levels** (2.1.0 to 2.1.3) | Install 2.2.0 over the top. It repairs the save. Don't uninstall first |
+| **Enemies don't move, or an open gate still blocks you** (before 2.2.0) | Update the game to 2.2.0 |
 | **"Food Battle has stopped"** | Restart the device and try again. If it keeps happening, open an issue with your device model and Android version |
 
 ## Playing

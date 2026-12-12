@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 // New enemy moves for mod levels. Every attack is telegraphed with a red warning ring or line on the ground
 // first, so it can be dodged. Several abilities can sit on one enemy.
-public class FBAbility : MonoBehaviour
+public partial class FBAbility : MonoBehaviour
 {
     public enum Kind
     {
@@ -21,6 +21,17 @@ public class FBAbility : MonoBehaviour
         Shield = 10,    // raises a shield that blocks most damage
         Slime = 11,     // leaves sticky puddles that hold you still
         Rewind = 12,    // once, at half health: rewinds time back to full-ish health
+        // Donut Time Warp moves (FBAbilityEras.cs)
+        Roll = 13,      // curls up and rolls at you several times in a row
+        Fissure = 14,   // sends a crack racing along the ground
+        Burrow = 15,    // digs under and bursts up beneath you
+        Tornado = 16,   // a whirlwind that chases you
+        Bombs = 17,     // lobs dynamite with a short fuse
+        Sweep = 18,     // swings a laser round in an arc
+        Breath = 19,    // breathes a cone of fire
+        Clones = 20,    // hides among fake copies of itself
+        Rally = 21,     // heals and speeds up nearby donuts
+        TimeSlow = 22,  // time bubble that slows you down
     }
 
     public Kind kind;
@@ -73,7 +84,7 @@ public class FBAbility : MonoBehaviour
     {
         get
         {
-            if (cc == null || !cc.IsAlive || !gameObject.activeInHierarchy || !FBFx.PlayerAlive) return false;
+            if (cc == null || !cc.IsAlive || !gameObject.activeInHierarchy || !FBFx.PlayerAlive || Frozen) return false;
             if (ec != null && ec.activeProfile != null && ec.activeProfile.Disabled && !held) return false;
             return FBFx.FlatDist(transform.position, FBFx.Player.transform.position) < range;
         }
@@ -107,6 +118,7 @@ public class FBAbility : MonoBehaviour
                     case Kind.Summon: yield return DoSummon(); break;
                     case Kind.Shield: yield return DoShield(); break;
                     case Kind.Slime: yield return DoSlime(); break;
+                    default: yield return DoEraMove(); break;
                 }
                 Hold(false);
                 yield return new WaitForSeconds(cooldown * Random.Range(0.85f, 1.2f));
@@ -329,7 +341,7 @@ public class FBAbility : MonoBehaviour
         g.AddComponent<FBSpawned>();
         // Copies never split / rewind / explode again (no infinite chains).
         foreach (var ab in g.GetComponents<FBAbility>())
-            if (ab.kind == Kind.Split || ab.kind == Kind.Rewind || ab.kind == Kind.Summon) DestroyImmediate(ab);
+            if (ab.kind == Kind.Split || ab.kind == Kind.Rewind || ab.kind == Kind.Summon || ab.kind == Kind.Clones) DestroyImmediate(ab);
         var gcc = g.GetComponent<CombatController>();
         if (gcc != null && hpScale != 1f) gcc.MaxHealth *= hpScale;
         g.SetActive(true);

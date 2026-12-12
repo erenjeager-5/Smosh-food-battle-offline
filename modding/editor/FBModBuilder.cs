@@ -160,6 +160,13 @@ public static class FBModBuilder
             imp.maxTextureSize = 1024;
             imp.SaveAndReimport();
         }
+        foreach (string path in Directory.GetFiles(Root + "/Era", "*.png"))
+        {
+            var imp = AssetImporter.GetAtPath(path.Replace('\\', '/')) as TextureImporter;
+            if (imp == null) continue;
+            imp.wrapMode = TextureWrapMode.Repeat; imp.maxTextureSize = 512; imp.mipmapEnabled = true; imp.anisoLevel = 4;
+            imp.SaveAndReimport();
+        }
     }
 
     static Material SharedMaterial(string name, string shader, string texture, Vector2 tiling)
@@ -200,11 +207,11 @@ public static class FBModBuilder
             File.WriteAllBytes(mask, t.EncodeToPNG());
             AssetDatabase.ImportAsset(mask);
         }
-        mat.SetTexture("_Tex1", AssetDatabase.LoadAssetAtPath<Texture2D>(Shared + "/ST_Stars.png"));
+        mat.SetTexture("_Tex1", AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Era/Sky_" + theme + ".png"));
         mat.SetTexture("_Mask", AssetDatabase.LoadAssetAtPath<Texture2D>(mask));
-        mat.SetFloat("_Tex1_Tile", 6f);
-        mat.SetFloat("_Brightness", 1.6f);
-        mat.SetColor("_Color", RiftTint.TryGetValue(theme, out var c) ? c : RiftTint["rift"]);
+        mat.SetFloat("_Tex1_Tile", 12f);
+        mat.SetFloat("_Brightness", 1f);
+        mat.SetColor("_Color", Color.white);
         EditorUtility.SetDirty(mat);
         return mat;
     }
@@ -251,9 +258,9 @@ public static class FBModBuilder
             Make(PrimitiveType.Sphere, root, "RedPlanet", red, new Vector3(c.x - e.x - 30f, floor - 25f, c.z - e.z * 0.3f),
                  new Vector3(0f, 40f, 0f), Vector3.one * 32f, layer);
         }
-        Make(PrimitiveType.Sphere, root, "DonutPlanet", donut, new Vector3(c.x - e.x * 0.2f, floor - 35f, c.z - e.z - 35f),
+        if (riftTheme == null || riftTheme == "rift") Make(PrimitiveType.Sphere, root, "DonutPlanet", donut, new Vector3(c.x - e.x * 0.2f, floor - 35f, c.z - e.z - 35f),
              new Vector3(10f, 120f, 0f), Vector3.one * 40f, layer);
-        Make(PrimitiveType.Sphere, root, "LittleMoon", red, new Vector3(c.x + e.x * 0.6f, floor - 20f, c.z + e.z + 30f),
+        if (riftTheme == null || riftTheme == "rift") Make(PrimitiveType.Sphere, root, "LittleMoon", red, new Vector3(c.x + e.x * 0.6f, floor - 20f, c.z + e.z + 30f),
              Vector3.zero, Vector3.one * 14f, layer);
 
         // Cooler, purple-tinted light for space.

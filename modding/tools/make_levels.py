@@ -22,7 +22,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from themes import recolor, theme_color, tint  # noqa: E402
+from themes import calm1, recolor, theme_color, tint  # noqa: E402
 
 PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ASSETS = os.path.join(PORT, "ripped", "ExportedProject", "Assets")
@@ -117,7 +117,18 @@ def material_copy(mat_guid, kind, arg):
                 r, g, b = (float(x) for x in m.group(2, 3, 4))
                 r, g, b = theme_color(r, g, b, arg)
                 return "%s{r: %.6f, g: %.6f, b: %.6f, a: %s}" % (m.group(1), r, g, b, m.group(5))
-            text = re.sub(r"(name: _(?:Color|TintColor)\n\s+second: )\{r: ([-\d.e]+), g: ([-\d.e]+), b: ([-\d.e]+), a: ([-\d.e]+)\}", col, text)
+            text = re.sub(r"((?:name: _(?:Color|TintColor)\n\s+second: )|(?:- _(?:Color|TintColor): ))\{r: ([-\d.e]+), g: ([-\d.e]+), b: ([-\d.e]+), a: ([-\d.e]+)\}", col, text)
+        if kind == "look":
+            # Some donuts get their body colour from _SecondaryColor instead of the texture.
+            import colorsys
+            hue, sat, val = LOOKS[arg]
+
+            def body(m):
+                h, s, v = colorsys.rgb_to_hsv(*(min(1.0, float(x)) for x in m.group(2, 3, 4)))
+                r, g2, b = colorsys.hsv_to_rgb(hue, min(1, max(s, 0.6) * min(sat, 1.0)), min(1, max(v, 0.75) * val))
+                r, g2, b = calm1(r, g2, b, knee=0.35, slope=0.35, hi=0.86)   # the texture multiplies this again
+                return "%s{r: %.6f, g: %.6f, b: %.6f, a: %s}" % (m.group(1), r, g2, b, m.group(5))
+            text = re.sub(r"((?:name: _SecondaryColor\n\s+second: )|(?:- _SecondaryColor: ))\{r: ([-\d.e]+), g: ([-\d.e]+), b: ([-\d.e]+), a: ([-\d.e]+)\}", body, text)
         write(dst, text)
         copy_meta(src, dst, g)
     return g
@@ -279,6 +290,9 @@ def main(only):
         if only and level["id"] not in only:
             continue
         strings.update(build_level(level))
+    import layouts
+    for lay in layouts.LEVELS:
+        strings.update({v["id"]: v["name"] for v in lay["variants"]})
     worlds = []
     for w in WORLDS:
         lv = [l for l in LEVELS if l["world"] == w["id"]]
@@ -288,9 +302,9 @@ def main(only):
             "baseLevel": l["baseLevel"], "gravityScale": l.get("gravityScale", 1.0), "isFinale": l.get("isFinale", False),
         } for i, l in enumerate(lv)]))
     manifest = {
-        "id": MOD_ID, "name": "Space & Time", "version": "2.1",
+        "id": MOD_ID, "name": "Space & Time", "version": "2.2",
         "description": "Galactic Grub and the Donut Time Warp: new worlds for Food Battle.",
-        "loaderVersion": 2, "worlds": worlds,
+        "loaderVersion": 3, "worlds": worlds,
         "strings": [{"id": k, "text": v} for k, v in sorted(strings.items())],
     }
     os.makedirs(BUILD, exist_ok=True)

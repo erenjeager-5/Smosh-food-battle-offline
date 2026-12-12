@@ -38,6 +38,17 @@ def band(h, lo, hi):
     return np.clip(d / 0.04 + 0.5, 0, 1)
 
 
+def calm(rgb, knee=0.42, slope=0.40, lo=0.05, hi=0.88):
+    """Softens colours that glare: saturation above `knee` is compressed, brightness squeezed into lo..hi."""
+    h, s, v = rgb_to_hsv(np.clip(np.asarray(rgb, np.float32), 0, 1))
+    s = np.where(s > knee, knee + (s - knee) * slope, s)
+    return hsv_to_rgb(h, s, lo + v * (hi - lo))
+
+
+def calm1(r, g, b, **k):
+    return tuple(float(x) for x in calm(np.array([[[r, g, b]]], np.float32), **k)[0, 0])
+
+
 # Each theme maps hue bands to a (target hue, saturation multiplier, value multiplier).
 # Bands: green = grass/leaves, warm = dirt/wood/rock, blue = water/sky.
 THEMES = {
@@ -83,7 +94,7 @@ def recolor(img, theme):
         nh = np.where(w > 0.5, target, nh)
         ns = ns * (1 - w) + np.clip(s * sm, 0, 1) * w
         nv = nv * (1 - w) + np.clip(v * vm, 0, 1) * w
-    rgb = hsv_to_rgb(nh, ns, nv)
+    rgb = calm(hsv_to_rgb(nh, ns, nv))
     out = np.concatenate([rgb, a[..., 3:]], -1)
     return Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
 
@@ -96,7 +107,7 @@ def tint(img, hue, sat=1.0, val=1.0, keep=0.2):
     nh = (hue + dh * keep) % 1
     # grey/white areas (e.g. white frosting) get coloured in too, not just hue-shifted
     ns = np.clip(np.maximum(s * sat, 0.5 * min(sat, 1.0)), 0, 1)
-    rgb = hsv_to_rgb(nh, ns, np.clip(v * val, 0, 1))
+    rgb = calm(hsv_to_rgb(nh, ns, np.clip(v * val, 0, 1)), knee=0.50, slope=0.45, hi=0.92)
     out = np.concatenate([rgb, a[..., 3:]], -1)
     return Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
 
@@ -111,4 +122,4 @@ def theme_color(r, g, b, theme):
     center = {"green": 0.295, "blue": 0.6, "warm": 0.035}[band]
     th, sm, vm = THEMES[theme][band]
     dh = ((h - center) + 0.5) % 1 - 0.5
-    return colorsys.hsv_to_rgb((th + dh * 0.25) % 1, min(1, s * sm), min(1, v * vm))
+    return calm1(*colorsys.hsv_to_rgb((th + dh * 0.25) % 1, min(1, s * sm), min(1, v * vm)))

@@ -1,8 +1,6 @@
 # Changelog
 
-## 2.2.0 — Donut Time Warp remade (in testing)
-
-> Not released yet. These changes are made and still being tested, so details may change.
+## 2.2.0 — Donut Time Warp remade
 
 Installs over any 2.x and keeps your save. Get the matching
 `FoodBattle_Mod_SpaceTime.apk` (mod version 2.2) too.
@@ -28,17 +26,26 @@ Installs over any 2.x and keeps your save. Get the matching
 - Enemies in the space levels now show their proper colours.
 - Calmer colours in every mod level: no more glaring floors, neon lines or very strong
   contrast.
+- Story levels have the original game's softer lighting again.
+- The quest text and the boss health bar have their own place at the top, so they no longer
+  cover the stars or your health on tablets.
 
-### Fixes being tested
-- **Enemies that stood still** instead of chasing you, in story levels and mod levels.
+### Fixed
+- **Enemies that froze instead of chasing you**, in story levels and mod levels.
+- **Gates that still blocked the way after opening.** The same goes for the spot next to a
+  puzzle block you just pushed.
+- **Enemies that could stay frozen mid-attack.** If an enemy's attack gets cut off, it now
+  starts moving again after a few seconds.
+- **Missing scenery in mod levels.** The moat, stars and planets around the levels were too
+  far away for the camera to draw.
+- **Wrong tints in the Donut Time Warp.** Levels took on the coloured light of the story level
+  they were built from, such as an all-blue Medieval.
+- **Neon colours in story levels.** The lights had been too strong since 2.0.
 - **Saves that could stop loading.** Picking up an item you already owned in a mod level
   (2.1.0 to 2.1.3) stored it twice, and the game then hung on the loading screen. Damaged
   saves are repaired when 2.2.0 opens them.
-- **Charlie in the village** opened an unused map screen and left black boxes where the
-  characters stand. Tapping him now opens his dialogue or his store.
-
-### Still being looked into
-- **Gates that block the way after opening** in story levels.
+- **Charlie in the village** opened an unused map screen. Tapping him now opens his store.
+- **Portal and Save on tablets** could open Anthony's house, which lies behind them.
 
 ## 2.1.3 — Mod level loading fix
 
@@ -47,8 +54,8 @@ Installs over any 2.x and keeps your save. Get the matching
   restarted. This affected 2.1.2. The mod itself didn't change.
 
 ### Known problem
-- Saves can still be damaged by picking up an item you already own in a mod level. 2.2.0 will
-  fix this and repair damaged saves.
+- Saves can still be damaged by picking up an item you already own in a mod level. 2.2.0
+  fixes this and repairs damaged saves.
 
 ## 2.1.2 — Real quests, new enemy moves, save transfer
 

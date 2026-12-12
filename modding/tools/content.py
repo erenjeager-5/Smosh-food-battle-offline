@@ -454,5 +454,59 @@ BEATS = {
         "sealed": [(T, "You did it! Grab the Time Donut to seal the rift forever!")],
     },
 }
+# ---- 2.2: new places, weapons, traps and bosses in every era ----
+BEATS["era1"].update({
+    "intro": [(T, "My time portal dropped you in the Stone Age! The Rock Donut has stolen a time shard."),
+              (T, "You can't fight a rock with a vegetable. Grab that Boulder Drumstick!"), (U, "A club made of chicken. History was amazing."),
+              (T, "It has a special attack, too. Tap the button on the right when it's ready.")],
+    "vents": [(T, "Lava vents! Orange rings show which ones are about to blow. Light both signal fires to open the pit.")],
+    "rock": [(T, "The Rock Donut! It cracks the ground, rolls like a boulder, and gets meaner as its health drops!")],
+})
+BEATS["era2"].update({
+    "intro": [(T, "Ancient Egypt! The Pharaoh Donut has sealed himself inside his pyramid with a time shard."),
+              (T, "Clear the courtyard, then take the Golden Baguette off the altar."), (U, "Is it cursed?"), (T, "Only slightly stale.")],
+    "seals": [(T, "Light the sun brazier in every tomb. Watch for Cobra Crullers, they dig under the sand and pop up beneath you!")],
+    "blades": [(T, "The Hall of Blades! Half the spikes pop up at a time. Watch the rings and step through the gaps.")],
+    "pharaoh": [(T, "The Pharaoh! He sweeps the room with his gaze and throws sandstorms. And he can rewrap himself once!")],
+})
+BEATS["era3"].update({
+    "intro": [(T, "Medieval times! Sir Sprinkles has locked himself in his castle with a time shard."),
+              (T, "Take the Candy Cane Lance. Its special is a full-speed charge!"), (U, "Storming a castle. I've always wanted to do this.")],
+    "field": [(T, "They're launching catapults at you! Keep moving, and smash the winch to drop the drawbridge!")],
+    "dragon": [(T, "That's a DRAGON DONUT. When you see a cone of rings, get behind it before it breathes!"), (U, "Glazed AND fire-breathing. Unfair.")],
+    "knight": [(T, "Sir Sprinkles! He charges, cracks the ground and rallies his squires. Use your lance!")],
+})
+BEATS["era4"].update({
+    "intro": [(T, "The Wild West! The Cowboy Donut's gang robbed the Donut Gulch bank."),
+              (T, "Win the brawl, then grab the Dynamite Churros they keep in the saloon."), (U, "This town ain't big enough for the both of us.")],
+    "bells": [(T, "The mine's shut. Ring the bell at the church and the one on Main Street to get it open!")],
+    "cowboy": [(T, "Showdown! He ropes you in, tosses dynamite and calls in the mine carts. Dodge the red lines!")],
+})
+BEATS["era5"].update({
+    "intro": [(T, "The far future! Cyber Donut 3000 has taken over the whole station."),
+              (T, "Shut down the laser grid and I'll beam you a Plasma Whisk."), (U, "Beep boop. Whisk time.")],
+    "servers": [(T, "Two server cores are keeping the reactor bridge offline. Wreck them, then hack the terminals!")],
+    "hangar": [(T, "Laser turrets! Keep turning with the beam. And if you see four of the same donut, three are holograms!")],
+    "cyber": [(T, "Cyber Donut 3000! Sweeping lasers, drones, orbital strikes, and the arena has a laser of its own!"),
+              (U, "Have you tried turning it off and punching it again?")],
+})
+BEATS["finale"].update({
+    "intro": [(T, "The Time Rift! Every donut boss in history has joined forces in there."),
+              (T, "Take the Time Rolling Pin. It can freeze every donut around you!"),
+              (T, "Then smash the five time anchors, one in each era island."), (U, "Every boss, at the same time? Cool cool cool.")],
+    "anchors": [(T, "Every era island locks you in with its elite donuts and its traps. Watch out for Time Reapers, they slow you down!")],
+})
+_HINTS.update({
+    "era1": "Pick up the drumstick, hunt the sabertooths, then find the fire stones. Mind the rolling boulders!",
+    "era2": "Take the baguette, light a brazier in every tomb, then cross the Hall of Blades to the Pharaoh.",
+    "era3": "Grab the lance, smash the winch, raise your banners, slay the dragon. Busy day.",
+    "era4": "Win the brawl, steal the dynamite, get the gold back and ring both bells to open the mine.",
+    "era5": "Shut down the grid, hack the servers, hold the reactor and get through the laser hangar.",
+    "finale": "Five eras, five time anchors, and every boss in history waiting in the rift. This is the big one.",
+})
+for _l in LEVELS:
+    _first = next((k for k in _l["dialogue"] if "NPC" in k), None)
+    if _first:
+        _l["dialogue"][_first][1] = (0, _HINTS[_l["id"]])
 for _l in LEVELS:
     _l["beats"] = BEATS.get(_l["id"], {})

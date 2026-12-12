@@ -17,7 +17,7 @@ using UnityEngine.SceneManagement;
 // never touches existing progress.
 public static class FBModLoader
 {
-    public const int LoaderVersion = 2;   // 2: quests and enemy moves (game 2.1.2)
+    public const int LoaderVersion = 3;   // 2: quests and enemy moves (game 2.1.2)
 
     [Serializable] public class Manifest { public string id, name, version, description; public int loaderVersion; public World[] worlds; public ModString[] strings; }
     [Serializable] public class ModString { public string id, text; }
@@ -34,7 +34,6 @@ public static class FBModLoader
         public Manifest manifest;
         public string apkPath;                                    // file the bundles live in
         public Dictionary<string, long> bundleOffsets = new Dictionary<string, long>(); // asset name -> data offset
-        public Dictionary<string, AssetBundle> loaded = new Dictionary<string, AssetBundle>();
     }
 
     static List<InstalledMod> mods;
@@ -46,6 +45,7 @@ public static class FBModLoader
         SceneManager.sceneLoaded += (scene, mode) => OnSceneLoaded(scene.name);
         FBModMenu.Create();
         if (DebugFlag("fb_runall")) FBModMenu.Run(RunAll());
+        if (DebugFlag("fb_chase")) FBModMenu.Run(FBWatch.Run());
     }
 
     // Test tour (files/mods/fb_runall + fb_autoplay): plays every mod level to its results screen, one after another.
@@ -53,10 +53,11 @@ public static class FBModLoader
     {
         while (SceneManager.GetActiveScene().name != "village") yield return new WaitForSeconds(1f);
         yield return new WaitForSeconds(5f);
-        foreach (var mod in Mods)
-            foreach (var w in mod.manifest.worlds)
+        foreach (var listed in Mods)
+            foreach (var w in listed.manifest.worlds)
                 foreach (var l in w.levels)
                 {
+                    var mod = Mods.Find(m => m.manifest.id == listed.manifest.id);
                     Debug.Log("[FBTour] start " + l.id);
                     float t0 = Time.realtimeSinceStartup;
                     if (!StartLevel(mod, l)) { Debug.Log("[FBTour] FAIL load " + l.id); continue; }
@@ -69,6 +70,13 @@ public static class FBModLoader
                     }
                     Debug.Log("[FBTour] " + (won && IsCompleted(mod, l) ? "PASS " : "FAIL ") + l.id + " " + Mathf.RoundToInt(Time.realtimeSinceStartup - t0) + "s");
                     yield return new WaitForSecondsRealtime(3f);
+                    // Go back through the village and reopen the Portal between levels, like a player does.
+                    Singleton<LevelManager>.Instance.LevelQuit(false);
+                    float t1 = Time.realtimeSinceStartup;
+                    while (SceneManager.GetActiveScene().name != "village" && Time.realtimeSinceStartup - t1 < 60f) yield return new WaitForSecondsRealtime(0.5f);
+                    if (SceneManager.GetActiveScene().name != "village") Debug.Log("[FBTour] FAIL village after " + l.id);
+                    yield return new WaitForSecondsRealtime(4f);
+                    Scan();
                 }
         Debug.Log("[FBTour] done");
     }
@@ -232,6 +240,7 @@ public static class FBModLoader
         if (activeLevel != null && sceneName == activeLevel.scene)
         {
             savedGravity = Physics.gravity;
+            FBAbility.ResetStatics();
             Physics.gravity = new Vector3(0f, -9.81f * activeLevel.gravityScale, 0f);
             if (activeLevel.gravityScale < 0.99f) FBModMenu.Run(LowGravity(activeLevel, activeLevel.gravityScale));
             FBModMenu.Run(TrackLateEnemies(activeLevel));
@@ -352,16 +361,29 @@ public static class FBModLoader
         }
     }
 
+    // Open bundles, kept for the whole session. Scan() runs every time the Portal opens and makes new
+    // InstalledMod objects, and Unity refuses to open the same bundle twice, so this can't live on the mod.
+    static readonly Dictionary<string, AssetBundle> openBundles = new Dictionary<string, AssetBundle>();
+
     static AssetBundle LoadBundle(InstalledMod mod, string name)
     {
         if (string.IsNullOrEmpty(name)) return null;
-        if (mod.loaded.TryGetValue(name, out AssetBundle b) && b != null) return b;
+        string key = mod.apkPath + "|" + name;
+        if (openBundles.TryGetValue(key, out AssetBundle b) && b != null) return b;
+        // The mod was updated while the game was open: close the old file's bundles first.
+        string prefix = mod.apkPath + "|";
+        foreach (string old in new List<string>(openBundles.Keys))
+        {
+            if (old.StartsWith(prefix)) continue;
+            if (openBundles[old] != null) openBundles[old].Unload(false);
+            openBundles.Remove(old);
+        }
         if (!mod.bundleOffsets.TryGetValue(name, out long offset)) throw new Exception("bundle " + name + " missing");
         // A level bundle may depend on the mod's shared bundle.
         if (name != "shared.bundle" && mod.bundleOffsets.ContainsKey("shared.bundle")) LoadBundle(mod, "shared.bundle");
         b = AssetBundle.LoadFromFile(mod.apkPath, 0, (ulong)offset);
         if (b == null) throw new Exception("bundle " + name + " could not be opened");
-        mod.loaded[name] = b;
+        openBundles[key] = b;
         return b;
     }
 
