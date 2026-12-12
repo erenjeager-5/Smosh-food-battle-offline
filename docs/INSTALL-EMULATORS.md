@@ -1,4 +1,4 @@
-# 💻 Playing on PC (Android emulators)
+# Playing on PC (Android emulators)
 
 ## Requirements
 
@@ -11,11 +11,11 @@
 
 | Emulator | Status |
 |---|---|
-| **BlueStacks 5** | ✅ Tested — works |
-| **LDPlayer 9** | 🟡 Should work — not yet tested |
-| **MEmu** | 🟡 Should work — not yet tested |
-| **Nox** | 🟡 Should work — not yet tested |
-| Android Studio emulator | ❌ Does not work |
+| **BlueStacks 5** | Tested — works |
+| **LDPlayer 9** | Should work — not yet tested |
+| **MEmu** | Should work — not yet tested |
+| **Nox** | Should work — not yet tested |
+| Android Studio emulator | Does not work |
 
 > **Why "should work"?** LDPlayer, MEmu and Nox run Android on your PC's
 > Intel/AMD processor and translate ARM apps — the same approach as BlueStacks,
@@ -24,7 +24,7 @@
 
 ---
 
-## 🟢 BlueStacks 5 (recommended)
+## BlueStacks 5 (recommended)
 
 1. Download and install **BlueStacks 5** from <https://www.bluestacks.com>.
 2. Open it. The default **Android 9 (Pie 64-bit)** instance is the right one.
@@ -32,14 +32,14 @@
    right-hand side bar and choose the file.
 4. Open **Food Battle** from the BlueStacks home screen.
 
-## 🟡 LDPlayer 9
+## LDPlayer 9
 
 1. Download and install **LDPlayer 9** from <https://www.ldplayer.net>
    (LDPlayer 9 runs Android 9).
 2. **Drag the APK** onto the window — or click the **APK** button on the right toolbar.
 3. Open **Food Battle**.
 
-## 🟡 MEmu
+## MEmu
 
 1. Download and install **MEmu** from <https://www.memuplay.com>.
 2. **Drag the APK** onto the window — or click the **APK** button on the right toolbar.
@@ -47,7 +47,7 @@
 4. If you get **"App not installed"**, open **Multi-MEmu**, create a new
    **Android 9** instance and install it there.
 
-## 🟡 Nox
+## Nox
 
 1. Download and install **NoxPlayer** from <https://www.bignox.com>.
 2. **Drag the APK** onto the window — or click the **APK** button on the right toolbar.
@@ -57,7 +57,7 @@
 
 ---
 
-## 🛠️ Emulator troubleshooting
+## Emulator troubleshooting
 
 | Problem | Fix |
 |---|---|

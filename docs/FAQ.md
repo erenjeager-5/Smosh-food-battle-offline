@@ -1,4 +1,4 @@
-# ❓ FAQ
+# FAQ
 
 ### Is this the full game?
 

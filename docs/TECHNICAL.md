@@ -1,4 +1,4 @@
-# 🔬 Technical write-up
+# Technical write-up
 
 How _Smosh: Food Battle The Game_ v1.31 (Android) was brought back to a fully
 playable state after its servers shut down.

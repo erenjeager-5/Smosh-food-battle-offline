@@ -1,4 +1,4 @@
-# 🛠️ Troubleshooting
+# Troubleshooting
 
 ## Installing
 
@@ -16,7 +16,7 @@
 | Problem | Fix |
 |---|---|
 | **Black screen on the very first launch** | Normal — wait up to a minute. It only happens once |
-| **Black screen every launch (emulator)** | Change the emulator's graphics mode — see [INSTALL-EMULATORS.md](INSTALL-EMULATORS.md#%EF%B8%8F-emulator-troubleshooting) |
+| **Black screen every launch (emulator)** | Change the emulator's graphics mode — see [INSTALL-EMULATORS.md](INSTALL-EMULATORS.md#emulator-troubleshooting) |
 | **"Food Battle has stopped"** | Restart the device and try again. If it keeps happening, open an issue with your device model and Android version |
 
 ## Playing

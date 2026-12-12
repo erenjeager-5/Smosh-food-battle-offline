@@ -1,35 +1,35 @@
 <div align="center">
 
-#  Food Battle Offline: Discord: https://discord.gg/BmYZ72aUM3
-
+# Food Battle Offline
 
 **A fan preservation project that makes _Smosh: Food Battle The Game_ (2014) fully playable again — no servers required.**
 
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 ![Game version](https://img.shields.io/badge/game-v1.31-orange)
-![Release](https://img.shields.io/badge/release-2.1.2-blueviolet)
+![Release](https://img.shields.io/badge/release-2.1.3-blueviolet)
 ![Engine](https://img.shields.io/badge/engine-Unity_6-222222)
 ![64-bit](https://img.shields.io/badge/64--bit-supported-brightgreen)
 ![Status](https://img.shields.io/badge/status-playable-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT%20(tools%20%26%20docs)-blue)
 
-[Features](#-features) •
-[Compatibility](#-compatibility) •
-[Install](#-installing) •
-[What doesn't work](#-what-doesnt-work) •
-[How it works](#-how-it-works) •
-[FAQ](docs/FAQ.md)
+[Features](#features) •
+[Compatibility](#compatibility) •
+[Install](#installing) •
+[What doesn't work](#what-doesnt-work) •
+[How it works](#how-it-works) •
+[FAQ](docs/FAQ.md) •
+[Discord](https://discord.gg/BmYZ72aUM3)
 
 </div>
 
 > [!IMPORTANT]
 > **This repository does not contain the game.** It contains documentation and the
 > patch tooling only. _Smosh: Food Battle The Game_ is copyrighted by its owners;
-> see the [disclaimer](#%EF%B8%8F-disclaimer).
+> see the [disclaimer](#disclaimer).
 
 ---
 
-## 📖 About
+## About
 
 When the official servers for _Smosh: Food Battle The Game_ were shut down, the
 Android version stopped working entirely: it hung on the loading screen, then —
@@ -55,12 +55,15 @@ available for older Android 4.x–5.x devices.
 and keep your progress. The first one is the player-requested **Space & Time**
 mod: 11 brand-new levels across a space world and a donut time-travel arc, each
 with its own puzzles and boss fights, ending in the hardest level in the game.
-**2.1.2** (latest) turns every mod level into a real quest with new enemy moves, and
+**2.1.2** turns every mod level into a real quest with new enemy moves, and
 lets you **[move your save](docs/SAVE-TRANSFER.md)**, even from 1.x. See
 **[docs/MODS.md](docs/MODS.md)**.
 
+**Coming next: 2.2.0** remakes the Donut Time Warp with new enemies, weapons, traps and
+boss fights, and fixes enemies that stand still and gates that block the way after
+opening. It is still being tested. See the [changelog](CHANGELOG.md).
 
-## 📸 Screenshots
+## Screenshots
 
 | Village hub | World map | Gameplay |
 |:---:|:---:|:---:|
@@ -68,37 +71,37 @@ lets you **[move your save](docs/SAVE-TRANSFER.md)**, even from 1.x. See
 | **Story dialogue** | **Kitchen (crafting)** | **Shop** |
 | ![Dialogue](screenshots/dialogue.png) | ![Kitchen](screenshots/kitchen.png) | ![Shop](screenshots/shop.png) |
 
-## ✨ Features
+## Features
 
-- ✅ **Boots straight to the game** — no server login, health check or hang
-- ✅ **Full story** — all 30 levels across 6 acts, with all story dialogue in English
-- ✅ **Saving works** — progress, coins, crystals, items, pets and story unlocks
-- ✅ **Starting kit restored** — Celery Sword, clothing, 250 coins, 5 crystals
-- ✅ **Crafting** in the kitchen, **equipment & clothing** in Ian's room
-- ✅ **Shops** — Charlie's chests and the raccoon's shop (in-game currency)
-- ✅ **Crystals for coins** — Stevie's Crystals tab and the revive screen sell crystal packs for coins
-- ✅ **Pets** — buy, equip, feed and level up; pets fight alongside you
-- ✅ **Challenge Mode** — energy works offline (always full)
-- ✅ **No ads**, and no freezes waiting for the ad server
-- ✅ **Local reminder notifications** work again
-- ✅ **Works in every game language** — pet names, levels and abilities show correctly on French, German, Italian and Spanish devices
-- ✅ **Self-contained APK** — the expansion (OBB) data is merged in; nothing else to copy
-- 🆕 **Mods (2.1)** — install add-on level packs such as **Space & Time** (11 levels: moon, Mars, comets, and a donut time-travel arc); open them from the **Portal** button in the village. [How it works](docs/MODS.md)
+- **Boots straight to the game** — no server login, health check or hang
+- **Full story** — all 30 levels across 6 acts, with all story dialogue in English
+- **Saving works** — progress, coins, crystals, items, pets and story unlocks
+- **Starting kit restored** — Celery Sword, clothing, 250 coins, 5 crystals
+- **Crafting** in the kitchen, **equipment & clothing** in Ian's room
+- **Shops** — Charlie's chests and the raccoon's shop (in-game currency)
+- **Crystals for coins** — Stevie's Crystals tab and the revive screen sell crystal packs for coins
+- **Pets** — buy, equip, feed and level up; pets fight alongside you
+- **Challenge Mode** — energy works offline (always full)
+- **No ads**, and no freezes waiting for the ad server
+- **Local reminder notifications** work again
+- **Works in every game language** — pet names, levels and abilities show correctly on French, German, Italian and Spanish devices
+- **Self-contained APK** — the expansion (OBB) data is merged in; nothing else to copy
+- **Mods (2.1)** — install add-on level packs such as **Space & Time** (11 levels: moon, Mars, comets, and a donut time-travel arc); open them from the **Portal** button in the village. [How it works](docs/MODS.md)
 
-## 📱 Compatibility
+## Compatibility
 
 **2.x (Unity 6)** — recommended. Needs **Android 6.0+** and **OpenGL ES 3.0 or Vulkan**:
 
 | Device | Status |
 |---|---|
-| Android Studio emulator, Android 15, 64-bit-only (x86_64) | ✅ Tested — first story levels, shops, crafting, saving and the Space & Time mod |
-| **Samsung Galaxy Tab A9+** (Android 16) | ✅ Tested — 2.1.1 with the Space & Time mod |
-| **Pixel 7 / 8 / 9 / 10**, **Galaxy S24 / S25**, Snapdragon 8 Gen 3+ / Dimensity 9300+ phones (64-bit-only) | ✅ Should work — **2.x only** |
-| Pixel 1 – 6, Galaxy S7 – S23 / A / M / Tab series, OnePlus, Xiaomi, Motorola, Nothing, OPPO, realme, vivo… (Android 6 – 16) | ✅ Should work |
-| Amazon Fire tablets on Fire OS 6+ | ✅ Should work |
-| Chromebooks, BlueStacks 5, LDPlayer 9, MEmu 9, Nox | ✅ Should work (native x86_64 code included) |
-| Android 4.x – 5.x, Fire OS 5, GPUs with only OpenGL ES 2.0 | ❌ Not supported by Unity 6 — use **1.x** |
-| HarmonyOS NEXT, Android TV, iPhone / iPad | ❌ Can't run Android touch APKs — see [why](docs/FAQ.md#can-it-run-on-iphone-or-ipad) |
+| Android Studio emulator, Android 15, 64-bit-only (x86_64) | Tested — first story levels, shops, crafting, saving and the Space & Time mod |
+| **Samsung Galaxy Tab A9+** (Android 16) | Tested — 2.1.1 with the Space & Time mod |
+| **Pixel 7 / 8 / 9 / 10**, **Galaxy S24 / S25**, Snapdragon 8 Gen 3+ / Dimensity 9300+ phones (64-bit-only) | Should work — **2.x only** |
+| Pixel 1 – 6, Galaxy S7 – S23 / A / M / Tab series, OnePlus, Xiaomi, Motorola, Nothing, OPPO, realme, vivo… (Android 6 – 16) | Should work |
+| Amazon Fire tablets on Fire OS 6+ | Should work |
+| Chromebooks, BlueStacks 5, LDPlayer 9, MEmu 9, Nox | Should work (native x86_64 code included) |
+| Android 4.x – 5.x, Fire OS 5, GPUs with only OpenGL ES 2.0 | Not supported by Unity 6 — use **1.x** |
+| HarmonyOS NEXT, Android TV, iPhone / iPad | Can't run Android touch APKs — see [why](docs/FAQ.md#can-it-run-on-iphone-or-ipad) |
 
 Tried it on a device that isn't marked tested? Tell us on the Discord so it can be added.
 
@@ -106,17 +109,17 @@ Tried it on a device that isn't marked tested? Tell us on the Discord so it can 
 
 | Device | Status |
 |---|---|
-| Android phones & tablets (~2015–2022) | ✅ Tested — works |
-| Android 5 – 15 | ✅ Should work (newer Android shows an "older app" warning — install anyway) |
-| **BlueStacks 5** (PC) | ✅ Tested — works |
-| 64-bit-only phones, Android Studio emulator | ❌ Cannot run 32-bit apps — use **2.x** |
+| Android phones & tablets (~2015–2022) | Tested — works |
+| Android 5 – 15 | Should work (newer Android shows an "older app" warning — install anyway) |
+| **BlueStacks 5** (PC) | Tested — works |
+| 64-bit-only phones, Android Studio emulator | Cannot run 32-bit apps — use **2.x** |
 
 **Easy test:** try installing it. If your device can't run it, Android says
 **"App not installed"** and nothing is harmed.
 
 Full device list and requirements: **[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)**
 
-## 📥 Installing
+## Installing
 
 | Where | Guide |
 |---|---|
@@ -141,7 +144,7 @@ Full device list and requirements: **[docs/COMPATIBILITY.md](docs/COMPATIBILITY.
 > The patched APK is **not** distributed through this repository. To build it
 > from your own copy of the game, see **[docs/BUILDING.md](docs/BUILDING.md)**.
 
-## 🚫 What doesn't work
+## What doesn't work
 
 These features depended on the original servers or Google Play billing and
 cannot be restored. They now show the game's own **"Offline"** / **"not
@@ -154,7 +157,7 @@ connected"** messages instead of breaking:
 
 Everything else works offline.
 
-## 🔧 How it works
+## How it works
 
 The game is a Unity 4.6 / Mono build. Its main code (`Assembly-CSharp.dll`) is
 shipped encrypted and decrypted at launch by a small native library. For 1.x,
@@ -184,7 +187,7 @@ and x86_64. Details: [TECHNICAL.md](docs/TECHNICAL.md#the-unity-6-port-20).
 The interesting part is **finding** the bugs — the full write-up of every
 problem and fix is in **[docs/TECHNICAL.md](docs/TECHNICAL.md)**.
 
-## 📚 Documentation
+## Documentation
 
 | Document | Contents |
 |---|---|
@@ -198,7 +201,7 @@ problem and fix is in **[docs/TECHNICAL.md](docs/TECHNICAL.md)**.
 | [MODS.md](docs/MODS.md) | Installing add-on mods, the Space & Time mod, and making mods |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 
-## 🙏 Credits
+## Credits
 
 - **Smosh** (Ian Hecox & Anthony Padilla), **Defy Media** and **Roadhouse
   Interactive** — for making the game in the first place.
@@ -209,7 +212,7 @@ problem and fix is in **[docs/TECHNICAL.md](docs/TECHNICAL.md)**.
   [AssetRipper](https://github.com/AssetRipper/AssetRipper) and
   [Unity 6](https://unity.com).
 
-## ⚖️ Disclaimer
+## Disclaimer
 
 This is an **unofficial fan preservation project**. It is **not affiliated
 with, endorsed by, or sponsored by** Smosh, Defy Media, Roadhouse Interactive or

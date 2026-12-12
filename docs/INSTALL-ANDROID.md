@@ -1,4 +1,4 @@
-# 📱 Installing on Android (phones & tablets)
+# Installing on Android (phones & tablets)
 
 ## Before you start
 
@@ -25,7 +25,7 @@
    - On Android 14+ you may see _"This app was built for an older version of
      Android"_ — tap **Install anyway**.
 5. Open **Food Battle** from your app drawer.
-   - ⏳ **The very first launch can sit on a black screen for up to a minute**
+   - **The very first launch can sit on a black screen for up to a minute**
      while Android prepares the app. This only happens once.
 
 ## Playing
@@ -40,7 +40,7 @@
 
 - The game **saves automatically whenever you leave it** (Home button, switching
   apps, or closing it). If it ever crashes mid-level, you only lose that level.
-- ⚠️ **Uninstalling the app or using "Clear storage" deletes your save.**
+- **Uninstalling the app or using "Clear storage" deletes your save.**
 
 ### Backing up or moving your save
 

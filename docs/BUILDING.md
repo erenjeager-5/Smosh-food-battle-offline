@@ -1,4 +1,4 @@
-# 🏗️ Building the patched APK
+# Building the patched APK
 
 This builds `FoodBattle_Offline.apk` from **your own copy** of _Smosh: Food Battle
 The Game_ **v1.31** (Android, version code 20). Nothing from the game is included

@@ -1,5 +1,54 @@
 # Changelog
 
+## 2.2.0 — Donut Time Warp remade (in testing)
+
+> Not released yet. These changes are made and still being tested, so details may change.
+
+Installs over any 2.x and keeps your save. Get the matching
+`FoodBattle_Mod_SpaceTime.apk` (mod version 2.2) too.
+
+### Added
+- **Every Donut Time Warp era has its own look**: floors, scenery, landmarks and
+  backdrops for the Stone Age, Egypt, the Middle Ages, the Wild West, the Future and
+  the Time Rift. Most donuts and every era boss wear costumes.
+- **11 new enemies**: Sabertooth Cruller, Volcano Donut, Cobra Cruller, Sandstorm Genie,
+  Dragon Donut, Catapult Crumpet, Dynamite Dan, Rattlesnake Roll, Drone Donut,
+  Hologram Donut and the Time Reaper.
+- **10 new enemy moves**: rolls, ground cracks, burrowing, tornadoes, dynamite, sweeping
+  lasers, fire breath, fake clones, rallying and slowing time.
+- **6 era weapons** to find in the levels, each with a special attack button.
+- **Traps**: rolling boulders, lava vents, spikes, catapult fire, mine carts and laser
+  turrets. They hurt enemies too.
+- **New places**: the lava path, the Hall of Blades, the siege field, the dragon's nest,
+  the church, the mine and the laser hangar.
+- **Boss fights in three phases**, with a big health bar.
+
+### Changed
+- Space & Time 2.2 needs game 2.2.0. Older versions say they need an update.
+- Enemies in the space levels now show their proper colours.
+- Calmer colours in every mod level: no more glaring floors, neon lines or very strong
+  contrast.
+
+### Fixed
+- **Enemies that stood still** instead of chasing you, in story levels and mod levels.
+- **Gates that blocked the way after opening.** The gate sank into the ground but still
+  stopped you from walking through.
+- **Saves that could stop loading.** Picking up an item you already owned in a mod level
+  (2.1.0 to 2.1.3) stored it twice, and the game then hung on the loading screen. Damaged
+  saves are repaired when 2.2.0 opens them.
+- **Charlie in the village** opened an unused map screen and left black boxes where the
+  characters stand. Tapping him now opens his dialogue or his store.
+
+## 2.1.3 — Mod level loading fix
+
+### Fixed
+- **Mod levels that wouldn't open** after you had already played one, until the game was
+  restarted. This affected 2.1.2. The mod itself didn't change.
+
+### Known problem
+- Saves can still be damaged by picking up an item you already own in a mod level. 2.2.0 will
+  fix this and repair damaged saves.
+
 ## 2.1.2 — Real quests, new enemy moves, save transfer
 
 Installs over any 2.x and keeps your save. Get the matching
